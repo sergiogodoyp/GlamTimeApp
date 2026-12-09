@@ -1,0 +1,9 @@
+**/node_modules
+**/dist
+.bak
+tests/test-results
+tests/playwright-report
+tests/results
+k6/server.log
+backend/data
+*.md

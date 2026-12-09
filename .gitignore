@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.angular/
+.env
+*.log
+*.bak
+backend/data/
+tests/test-results/
+tests/playwright-report/
+tests/results/

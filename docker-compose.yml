@@ -1,0 +1,57 @@
+# GlamTime: PostgreSQL + API/Frontend.
+#   docker compose up -d --build                 -> http://localhost:3000 (datos demo si SEED_DEMO=1)
+#   docker compose up -d db                      -> solo la base (localhost:5433) para desarrollo y pruebas
+#   docker compose --profile test up -d --build  -> además el servidor de QA en :3100 (TEST_MODE, base glamtime_test)
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: glamtime
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-glamtime}
+      POSTGRES_DB: glamtime
+    ports: ["5433:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/10-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U glamtime -d glamtime"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://glamtime:${POSTGRES_PASSWORD:-glamtime}@db:5432/glamtime
+      SEED_DEMO: ${SEED_DEMO:-1}
+      PORT: 3000
+      # Por defecto los correos llegan a Mailpit (http://localhost:8026). Para correo real define SMTP_* en .env
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-0}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-GlamTime <no-reply@glamtime.local>}
+    ports: ["3000:3000"]
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["8026:8025"]
+    restart: unless-stopped
+
+  app-test:
+    profiles: ["test"]
+    build: .
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://glamtime:${POSTGRES_PASSWORD:-glamtime}@db:5432/glamtime_test
+      TEST_MODE: "1"
+      PORT: 3100
+    ports: ["3100:3100"]
+
+volumes:
+  pgdata:

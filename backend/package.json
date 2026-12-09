@@ -1,0 +1,27 @@
+{
+  "name": "glamtime-backend",
+  "version": "1.4.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "start": "tsx src/server.ts",
+    "test:server": "cross-env TEST_MODE=1 PORT=3100 DATABASE_URL=postgres://glamtime:glamtime@localhost:5433/glamtime_test tsx src/server.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "express": "^4.21.1",
+    "express-async-errors": "^3.1.1",
+    "nodemailer": "^10.6.5",
+    "pg": "^8.23.1",
+    "tsx": "^4.19.2"
+  },
+  "devDependencies": {
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.16.0",
+    "@types/nodemailer": "^8.0.2",
+    "@types/pg": "^8.23.1",
+    "cross-env": "^7.0.3",
+    "typescript": "^5.6.3"
+  }
+}
