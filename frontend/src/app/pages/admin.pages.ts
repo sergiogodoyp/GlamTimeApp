@@ -1,6 +1,6 @@
 import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { Api, DOW_NAMES, STATUS_ES, STATUS_ICON, errMsg, fmtDate, fmtDateTime, hhmm, spansText } from '../core';
+import { Api, DOW_NAMES, STATUS_ES, STATUS_ICON, errMsg, fmtDate, fmtDateTime, fmtLong, hhmm, spansText } from '../core';
 
 const TIMES = Array.from({ length: 49 }, (_, i) => i * 30); // 00:00 .. 24:00
 const REJECT_REASONS = ['Falta de disponibilidad de especialistas', 'El centro no atenderá en ese horario', 'Otro motivo'];
@@ -43,7 +43,7 @@ class Guard {
     @if (g.affected().length) {
       <div class="alert warn" role="alertdialog" data-testid="affected">
         <b>Este cambio afecta {{ g.affected().length }} reserva(s) activa(s).</b> No se cancelan: quedarán con "Requiere atención" y se avisará por correo al administrador y al cliente.
-        <ul>@for (a of g.affected(); track a.id) { <li>{{ a.code }} · {{ a.clientName }} · {{ fmt(a.date) }} {{ t(a.start) }}–{{ t(a.end) }}</li> }</ul>
+        <ul>@for (a of g.affected(); track a.id) { <li>{{ a.code }} · {{ a.clientName }} · {{ long(a.date) }}, {{ t(a.start) }}–{{ t(a.end) }}</li> }</ul>
         <button class="btn primary" (click)="ok.emit()" data-testid="affected-confirm">Confirmar cambio</button>
         <button class="btn" (click)="g.cancel()">Cancelar</button>
       </div>
@@ -54,7 +54,7 @@ class Guard {
 export class GuardBox {
   @Input({ required: true }) g!: Guard;
   @Output() ok = new EventEmitter<void>();
-  fmt = fmtDate; t = hhmm;
+  long = fmtLong; t = hhmm;
 }
 
 @Component({
@@ -103,16 +103,16 @@ export class SpanEditor { @Input({ required: true }) spans!: [number, number][];
       @for (b of list(); track b.id) {
         <article class="card booking" [class.urgent]="b.urgent" [class.pending]="b.status === 'PENDING'" [attr.data-testid]="'row-' + b.code" (click)="open(b)">
           <header>
-            <b>{{ b.code }}</b> · {{ b.service }}
+            <b class="code">{{ b.code }}</b><span class="svc">{{ b.service }}</span>
             <span class="status" [attr.data-status]="b.status">{{ icon(b.status) }} {{ st(b.status) }}</span>
             @if (b.needsAttention) { <span class="chip warn">⚠ Requiere atención</span> }
             @if (b.modification) { <span class="chip" data-testid="mod-flag">✎ Modificación pendiente</span> }
             @if (b.urgent) { <span class="chip warn">⏰ Inicia en menos de 2 h</span> }
           </header>
-          <p>{{ b.client.name }} · {{ fmt(b.date) }} {{ t(b.start) }}–{{ t(b.end) }} · Beneficiario: {{ b.beneficiary }}
-            @if (b.specialist) { · Especialista: {{ b.specialist }} }</p>
-          @if (b.status === 'PENDING') { <p class="small">Límite de revisión: {{ when(b.reviewDeadline) }}</p> }
-          @if (b.modification) { <p class="small">Vigente {{ t(b.start) }}–{{ t(b.end) }} → solicitado {{ fmt(b.modification.date) }} {{ t(b.modification.start) }}–{{ t(b.modification.end) }}</p> }
+          <p class="when"><b>{{ long(b.date) }}</b><span class="time">{{ t(b.start) }} – {{ t(b.end) }}</span></p>
+          <p class="meta">{{ b.client.name }} · Para: {{ b.beneficiary }}@if (b.specialist) { · Especialista: <b>{{ b.specialist }}</b> }</p>
+          @if (b.status === 'PENDING') { <p class="small muted">Límite de revisión: {{ when(b.reviewDeadline) }}</p> }
+          @if (b.modification) { <p class="small muted">Vigente {{ t(b.start) }}–{{ t(b.end) }} → solicitado {{ long(b.modification.date) }}, {{ t(b.modification.start) }}–{{ t(b.modification.end) }}</p> }
         </article>
       }
       @if (!list().length) { <p class="muted" data-testid="empty">No hay citas con esos filtros.</p> }
@@ -121,6 +121,7 @@ export class SpanEditor { @Input({ required: true }) spans!: [number, number][];
     @if (tab() === 'day') {
       <label>Día <input type="date" [ngModel]="day()" (ngModelChange)="day.set($event); loadDay()" name="day" data-testid="day"></label>
       @if (agenda(); as a) {
+        <h2 class="cap">{{ long(day()) }}</h2>
         <p class="muted">Especialistas: {{ names(a.specialists) }}@if (a.dayState !== 'open') { · Día {{ a.dayState === 'blocked' ? 'bloqueado' : 'cerrado' }} }</p>
         <table class="table" data-testid="day-table">
           <thead><tr><th>Hora</th><th>Cupos libres</th><th>Citas</th></tr></thead>
@@ -141,12 +142,14 @@ export class SpanEditor { @Input({ required: true }) spans!: [number, number][];
         <p><span class="status" [attr.data-status]="b.status" data-testid="d-status">{{ icon(b.status) }} {{ st(b.status) }}</span>
           @if (b.needsAttention) { <span class="chip warn" data-testid="d-attention">⚠ Requiere atención</span> }</p>
         <dl>
-          <dt>Cliente</dt><dd>{{ b.client.name }} · {{ b.client.phone }} · {{ b.client.email }}</dd>
+          <dt>Cliente</dt><dd>{{ b.client.name }}</dd>
+          <dt>Contacto</dt><dd>{{ b.client.phone }}<br>{{ b.client.email }}</dd>
           <dt>Beneficiario</dt><dd>{{ b.beneficiary }}</dd>
-          <dt>Fecha y hora</dt><dd>{{ fmt(b.date) }} · {{ t(b.start) }}–{{ t(b.end) }} ({{ b.durationMin }} min)</dd>
+          <dt>Fecha</dt><dd class="cap"><b>{{ long(b.date) }}</b></dd>
+          <dt>Horario</dt><dd>{{ t(b.start) }} – {{ t(b.end) }} ({{ b.durationMin }} min)</dd>
           <dt>Especialista</dt><dd>{{ b.specialist || '—' }}</dd>
           @if (b.reason) { <dt>Motivo</dt><dd>{{ b.reason }}</dd> }
-          @if (b.modification) { <dt>Modificación pendiente</dt><dd data-testid="d-mod">{{ fmt(b.modification.date) }} · {{ t(b.modification.start) }}–{{ t(b.modification.end) }}</dd> }
+          @if (b.modification) { <dt>Modificación pendiente</dt><dd data-testid="d-mod">{{ long(b.modification.date) }}, {{ t(b.modification.start) }} – {{ t(b.modification.end) }}</dd> }
         </dl>
         @if (error()) { <div class="alert error" role="alert" data-testid="error">{{ error() }}</div> }
 
@@ -217,7 +220,7 @@ export class AgendaPage implements OnInit {
   fStatus = ''; fDate = ''; fText = ''; fAttention = false;
   specId: number | null = null; reason = ''; rejectPreset = REJECT_REASONS[0]; reasons = REJECT_REASONS; confirmCancel = false; modReason = '';
   statuses = Object.keys(STATUS_ES);
-  fmt = fmtDate; t = hhmm; st = (s: string) => STATUS_ES[s]; icon = (s: string) => STATUS_ICON[s]; when = fmtDateTime;
+  fmt = fmtDate; long = fmtLong; t = hhmm; st = (s: string) => STATUS_ES[s]; icon = (s: string) => STATUS_ICON[s]; when = fmtDateTime;
   names = (a: any[]) => a.map((x) => x.name).join(', ');
 
   async ngOnInit() { await this.loadList(); this.allSpecs.set((await this.api.get('/admin/specialists')).filter((s: any) => s.active)); }
@@ -276,20 +279,24 @@ export class AgendaPage implements OnInit {
       <label>Duración mínima <select name="m" [(ngModel)]="n.minDuration" data-testid="svc-min">@for (m of mins; track m) { <option [ngValue]="m">{{ m }} min</option> }</select></label>
       <button class="btn primary" type="submit" data-testid="svc-create">Crear servicio</button>
     </form>
-    <table class="table" data-testid="svc-table">
-      <thead><tr><th>Servicio</th><th>Descripción</th><th>Mínimo</th><th>Estado</th><th></th></tr></thead>
-      <tbody>
-        @for (s of items(); track s.id) {
-          <tr [attr.data-testid]="'svc-' + s.id">
-            <td><input [(ngModel)]="s.name" [name]="'n' + s.id" aria-label="Nombre"></td>
-            <td><input [(ngModel)]="s.description" [name]="'d' + s.id" aria-label="Descripción"></td>
-            <td><select [(ngModel)]="s.minDuration" [name]="'m' + s.id" aria-label="Duración mínima">@for (m of mins; track m) { <option [ngValue]="m">{{ m }} min</option> }</select></td>
-            <td><label class="check"><input type="checkbox" [(ngModel)]="s.active" [name]="'a' + s.id"> {{ s.active ? 'Activo' : 'Inactivo' }}</label></td>
-            <td><button class="btn" (click)="save(s)">Guardar</button> <button class="btn ghost" (click)="remove(s)">Eliminar</button></td>
-          </tr>
-        }
-      </tbody>
-    </table>
+    <div data-testid="svc-table">
+      @for (s of items(); track s.id) {
+        <article class="card svc" [class.off]="!s.active" [attr.data-testid]="'svc-' + s.id">
+          <div class="fields">
+            <label>Nombre <input [(ngModel)]="s.name" [name]="'n' + s.id"></label>
+            <label>Descripción <input [(ngModel)]="s.description" [name]="'d' + s.id"></label>
+            <label>Duración mínima <select [(ngModel)]="s.minDuration" [name]="'m' + s.id">@for (m of mins; track m) { <option [ngValue]="m">{{ m }} min</option> }</select></label>
+          </div>
+          <footer class="foot">
+            <label class="check"><input type="checkbox" [(ngModel)]="s.active" [name]="'a' + s.id"> {{ s.active ? 'Activo' : 'Inactivo' }}</label>
+            <span class="spacer"></span>
+            <button class="btn ghost" (click)="remove(s)">Eliminar</button>
+            <button class="btn primary" (click)="save(s)">Guardar</button>
+          </footer>
+        </article>
+      }
+      @if (!items().length) { <p class="muted">Aún no hay servicios.</p> }
+    </div>
   `,
 })
 export class ServicesAdminPage implements OnInit {
@@ -336,7 +343,7 @@ export class ServicesAdminPage implements OnInit {
         <span-editor [spans]="sp.spans" />
         <button class="btn primary" (click)="saveSpecial()" data-testid="sp-save">Guardar horario especial</button>
       </div>
-      <ul class="list">@for (s of special(); track s.id) { <li>{{ fmt(s.date) }}: {{ spansT(s.spans) }} <button class="btn ghost" (click)="delSpecial(s)">Quitar</button></li> }</ul>
+      <ul class="list">@for (s of special(); track s.id) { <li><span><b>{{ long(s.date) }}</b> · {{ spansT(s.spans) }}</span> <button class="btn ghost" (click)="delSpecial(s)">Quitar</button></li> }</ul>
     </section>
 
     <section class="card">
@@ -352,7 +359,7 @@ export class ServicesAdminPage implements OnInit {
         <label>Motivo (interno) <input name="br" [(ngModel)]="bl.reason"></label>
         <button class="btn primary" (click)="saveBlock()" data-testid="bl-save">Bloquear</button>
       </div>
-      <ul class="list">@for (b of blocks(); track b.id) { <li>{{ fmt(b.dateFrom) }}{{ b.dateTo !== b.dateFrom ? ' a ' + fmt(b.dateTo) : '' }}{{ b.startMin != null ? ' · ' + h(b.startMin) + '–' + h(b.endMin) : ' · día completo' }}{{ b.reason ? ' · ' + b.reason : '' }}
+      <ul class="list">@for (b of blocks(); track b.id) { <li><span><b>{{ long(b.dateFrom) }}</b>{{ b.dateTo !== b.dateFrom ? ' a ' + long(b.dateTo) : '' }}{{ b.startMin != null ? ' · ' + h(b.startMin) + '–' + h(b.endMin) : ' · día completo' }}{{ b.reason ? ' · ' + b.reason : '' }}</span>
         <button class="btn ghost" (click)="delBlock(b)">Quitar</button></li> }</ul>
     </section>
   `,
@@ -361,7 +368,7 @@ export class HoursPage implements OnInit {
   private api = inject(Api); g = new Guard();
   weekly = signal<any[]>([]); special = signal<any[]>([]); blocks = signal<any[]>([]);
   sp: any = { date: '', spans: [[540, 780]] }; bl: any = { dateFrom: '', dateTo: '', partial: false, startMin: 840, endMin: 960, reason: '' };
-  names = DOW_NAMES; times = TIMES; h = hhmm; fmt = fmtDate; spansT = spansText;
+  names = DOW_NAMES; times = TIMES; h = hhmm; fmt = fmtDate; long = fmtLong; spansT = spansText;
   async ngOnInit() { await this.load(); }
   async load() { const r = await this.api.get('/admin/hours'); this.weekly.set(r.weekly); this.special.set(r.special); this.blocks.set(r.blocks); }
   async saveWeekly() {
@@ -397,9 +404,9 @@ export class HoursPage implements OnInit {
       <button class="btn primary" type="submit" data-testid="sp-create">Crear especialista</button>
     </form>
     @for (s of items(); track s.id) {
-      <article class="card" [attr.data-testid]="'spec-' + s.id">
-        <header><b>{{ s.name }}</b> <span class="chip" [class.warn]="!s.active">{{ s.active ? 'Activo' : 'Inactivo' }}</span>
-          <button class="btn" (click)="toggle(s)" data-testid="toggle">{{ s.active ? 'Desactivar' : 'Activar' }}</button></header>
+      <article class="card spec" [attr.data-testid]="'spec-' + s.id">
+        <header><b class="name">{{ s.name }}</b> <span class="chip" [class.warn]="!s.active">{{ s.active ? 'Activo' : 'Inactivo' }}</span>
+          <span class="spacer"></span><button class="btn" (click)="toggle(s)" data-testid="toggle">{{ s.active ? 'Desactivar' : 'Activar' }}</button></header>
         <h4>Jornada semanal</h4>
         <label class="check"><input type="checkbox" [checked]="!s.schedule" (change)="useCenter(s, $any($event.target).checked)"> Igual al horario del centro</label>
         @if (s.schedule) {
@@ -412,7 +419,7 @@ export class HoursPage implements OnInit {
         }
         <button class="btn" (click)="saveSchedule(s)">Guardar jornada</button>
         <h4>Ausencias</h4>
-        <ul class="list">@for (a of s.absences; track a.id) { <li>{{ fmt(a.date) }}{{ a.startMin != null ? ' · ' + h(a.startMin) + '–' + h(a.endMin) : ' · día completo' }}{{ a.reason ? ' · ' + a.reason : '' }}
+        <ul class="list">@for (a of s.absences; track a.id) { <li><span><b>{{ long(a.date) }}</b>{{ a.startMin != null ? ' · ' + h(a.startMin) + '–' + h(a.endMin) : ' · día completo' }}{{ a.reason ? ' · ' + a.reason : '' }}</span>
           <button class="btn ghost" (click)="delAbs(a)">Quitar</button></li> }</ul>
         <div class="row">
           <input type="date" [(ngModel)]="abs.date" [name]="'ad' + s.id" aria-label="Fecha de ausencia">
@@ -431,7 +438,7 @@ export class HoursPage implements OnInit {
 export class SpecialistsPage implements OnInit {
   private api = inject(Api); g = new Guard();
   items = signal<any[]>([]); newName = ''; abs: any = { date: '', partial: false, startMin: 840, endMin: 1080, reason: '' };
-  names = DOW_NAMES; times = TIMES; h = hhmm; fmt = fmtDate;
+  names = DOW_NAMES; times = TIMES; h = hhmm; fmt = fmtDate; long = fmtLong;
   async ngOnInit() { await this.load(); }
   async load() { this.items.set(await this.api.get('/admin/specialists')); }
   async create() { const r = await this.g.run((f) => this.api.post('/admin/specialists', { name: this.newName, confirm: f.confirm })); if (r) { this.newName = ''; this.g.ok.set('Especialista creado.'); await this.load(); } }
@@ -466,19 +473,25 @@ export class SpecialistsPage implements OnInit {
       <button class="btn primary" type="submit" data-testid="inv-send">Enviar invitación</button>
       <small class="muted">El enlace es de un solo uso y vence en 48 horas.</small>
     </form>
-    <table class="table" data-testid="admins-table">
-      <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Estado</th><th></th></tr></thead>
-      <tbody>
-        @for (a of admins(); track a.id) {
-          <tr><td>{{ a.name }}</td><td>{{ a.email }}</td><td>{{ a.role === 'OWNER' ? 'Owner' : 'Administrador' }}</td><td>{{ a.status }}</td>
-            <td>@if (a.role !== 'OWNER') { <button class="btn" (click)="setActive(a, a.status !== 'Activo')">{{ a.status === 'Activo' ? 'Desactivar' : 'Activar' }}</button> }</td></tr>
-        }
-        @for (i of invitations(); track i.id) {
-          <tr><td>—</td><td>{{ i.email }}</td><td>Administrador</td><td>Invitado{{ i.expired ? ' (enlace vencido)' : '' }}</td>
-            <td><button class="btn" (click)="resend(i)">Reenviar</button> <button class="btn ghost" (click)="revoke(i)">Revocar</button></td></tr>
-        }
-      </tbody>
-    </table>
+    <div data-testid="admins-table">
+      @for (a of admins(); track a.id) {
+        <article class="card person">
+          <div class="info"><b>{{ a.name }}</b><span class="muted">{{ a.email }}</span></div>
+          <span class="chip">{{ a.role === 'OWNER' ? 'Owner' : 'Administrador' }}</span>
+          <span class="chip" [class.warn]="a.status !== 'Activo'">{{ a.status }}</span>
+          @if (a.role !== 'OWNER') { <button class="btn" (click)="setActive(a, a.status !== 'Activo')">{{ a.status === 'Activo' ? 'Desactivar' : 'Activar' }}</button> }
+        </article>
+      }
+      @for (i of invitations(); track i.id) {
+        <article class="card person">
+          <div class="info"><b>Invitación pendiente</b><span class="muted">{{ i.email }}</span></div>
+          <span class="chip">Administrador</span>
+          <span class="chip warn">Invitado{{ i.expired ? ' (enlace vencido)' : '' }}</span>
+          <button class="btn" (click)="resend(i)">Reenviar</button>
+          <button class="btn ghost" (click)="revoke(i)">Revocar</button>
+        </article>
+      }
+    </div>
   `,
 })
 export class AdminsPage implements OnInit {

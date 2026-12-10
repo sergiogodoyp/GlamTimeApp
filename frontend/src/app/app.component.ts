@@ -11,28 +11,32 @@ import { filter } from 'rxjs';
     <header class="topbar">
       <a class="brand" routerLink="/" aria-label="GlamTime, inicio">✂ GlamTime</a>
       @if (auth.user(); as u) {
-        <nav class="nav" aria-label="Principal">
-          @if (auth.isAdmin) {
-            <a routerLink="/admin/agenda" routerLinkActive="on">Agenda</a>
-            <a routerLink="/admin/servicios" routerLinkActive="on">Servicios</a>
-            <a routerLink="/admin/horarios" routerLinkActive="on">Horarios</a>
-            <a routerLink="/admin/especialistas" routerLinkActive="on">Especialistas</a>
-            @if (auth.isOwner) { <a routerLink="/admin/administradores" routerLinkActive="on">Administradores</a> }
-          } @else {
-            <a routerLink="/cliente/reservar" routerLinkActive="on">Reservar</a>
-            <a routerLink="/cliente/mis-reservas" routerLinkActive="on">Mis reservas</a>
-            <a routerLink="/cliente/perfil" routerLinkActive="on">Mi perfil</a>
-          }
-          <a routerLink="/notificaciones" routerLinkActive="on" data-testid="bell" [attr.aria-label]="'Avisos, ' + auth.unread() + ' sin leer'">
+        <div class="user">
+          <a routerLink="/notificaciones" routerLinkActive="on" class="bell" data-testid="bell" [attr.aria-label]="'Avisos, ' + auth.unread() + ' sin leer'">
             🔔 <span class="badge" data-testid="unread">{{ auth.unread() }}</span>
           </a>
-          <span class="who">{{ u.name }}</span>
+          <span class="who" [title]="u.name">{{ u.name }}</span>
           <button class="btn ghost" (click)="logout()" data-testid="logout">Salir</button>
-        </nav>
+        </div>
       } @else {
-        <nav class="nav"><a routerLink="/login">Ingresar</a><a routerLink="/registro">Crear cuenta</a></nav>
+        <nav class="nav" aria-label="Acceso"><a routerLink="/login">Ingresar</a><a routerLink="/registro">Crear cuenta</a></nav>
       }
     </header>
+    @if (auth.user()) {
+      <nav class="subnav" aria-label="Principal">
+        @if (auth.isAdmin) {
+          <a routerLink="/admin/agenda" routerLinkActive="on">Agenda</a>
+          <a routerLink="/admin/servicios" routerLinkActive="on">Servicios</a>
+          <a routerLink="/admin/horarios" routerLinkActive="on">Horarios</a>
+          <a routerLink="/admin/especialistas" routerLinkActive="on">Especialistas</a>
+          @if (auth.isOwner) { <a routerLink="/admin/administradores" routerLinkActive="on">Administradores</a> }
+        } @else {
+          <a routerLink="/cliente/reservar" routerLinkActive="on">Reservar</a>
+          <a routerLink="/cliente/mis-reservas" routerLinkActive="on">Mis reservas</a>
+          <a routerLink="/cliente/perfil" routerLinkActive="on">Mi perfil</a>
+        }
+      </nav>
+    }
     <main class="page"><router-outlet /></main>
   `,
 })

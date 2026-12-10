@@ -2,7 +2,7 @@ import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, inject, sign
 import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { Api, Auth, Drafts, STATUS_ES, STATUS_ICON, dayName, errMsg, fmtDate, hhmm, uuid, fmtDateTime } from '../core';
+import { Api, Auth, Drafts, STATUS_ES, STATUS_ICON, dayName, errMsg, fmtDate, hhmm, uuid, fmtDateTime, fmtLong, monthShort } from '../core';
 
 const SLOT_ICON: Record<string, string> = { available: '✓', mine: '★', held: '⏳', reserved: '✖', unavailable: '–' };
 
@@ -19,14 +19,15 @@ export interface Selection { date: string; start: number; end: number; expiresAt
     <div class="dates" data-testid="dates">
       @for (d of days(); track d.date) {
         <button type="button" class="date" [class.on]="d.date === date()" [disabled]="d.state !== 'open'"
-          [attr.data-testid]="'date-' + d.date" [attr.aria-pressed]="d.date === date()" (click)="selectDate(d.date)">
-          <span class="dn">{{ dn(d.date) }}</span><span class="dd">{{ d.date.slice(8) }}/{{ d.date.slice(5, 7) }}</span>
+          [attr.data-testid]="'date-' + d.date" [attr.aria-pressed]="d.date === date()" (click)="selectDate(d.date)"
+          [attr.aria-label]="long(d.date) + (d.state !== 'open' ? ', ' + (d.state === 'blocked' ? 'bloqueado' : 'cerrado') : '')">
+          <span class="dn">{{ dn(d.date) }}</span><span class="dd">{{ day(d.date) }}</span><span class="dm">{{ mon(d.date) }}</span>
           @if (d.state !== 'open') { <span class="dl">{{ d.state === 'blocked' ? 'Bloqueado' : 'Cerrado' }}</span> }
         </button>
       }
     </div>
     @if (date()) {
-      <h3>Horarios del {{ fmt(date()) }}</h3>
+      <h3 class="cap">Horarios del {{ long(date()) }}</h3>
       <ul class="legend" aria-label="Leyenda de colores">
         <li><span class="slot s-available">✓ Disponible</span></li><li><span class="slot s-mine">★ Mi selección</span></li>
         <li><span class="slot s-held">⏳ Bloqueado temporalmente</span></li><li><span class="slot s-reserved">✖ Reservado</span></li>
@@ -67,6 +68,7 @@ export class SlotPicker implements OnInit, OnDestroy {
   mmss = computed(() => `${String(Math.floor(this.left() / 60)).padStart(2, '0')}:${String(this.left() % 60).padStart(2, '0')}`);
   dn = (d: string) => dayName(d).slice(0, 3);
   fmt = fmtDate; t = hhmm; icon = (s: string) => SLOT_ICON[s];
+  long = fmtLong; mon = monthShort; day = (d: string) => Number(d.slice(8));
 
   async ngOnInit() {
     this.days.set((await this.api.get('/availability/dates')).days);
@@ -175,7 +177,7 @@ export class SlotPicker implements OnInit, OnDestroy {
             <h2>4. Resumen</h2>
             <dl>
               <dt>Servicio</dt><dd>{{ service().name }}</dd>
-              <dt>Fecha</dt><dd>{{ fmt(s.date) }}</dd>
+              <dt>Fecha</dt><dd>{{ long(s.date) }}</dd>
               <dt>Horario</dt><dd>{{ t(s.start) }} – {{ t(s.end) }} ({{ s.end - s.start }} min)</dd>
               <dt>Beneficiario</dt><dd>{{ benMode === 'self' ? 'Yo (' + auth.user()?.name + ')' : benName }}</dd>
             </dl>
@@ -194,7 +196,7 @@ export class BookPage implements OnInit {
   pickerOn = signal(true); sel = signal<Selection | null>(null);
   error = signal(''); sending = signal(false); done = signal<any>(null); resent = signal(false);
   private idem = uuid();
-  fmt = fmtDate; t = hhmm;
+  fmt = fmtDate; long = fmtLong; t = hhmm;
   async ngOnInit() { this.services.set(await this.api.get('/services')); this.loaded.set(true); }
   benValue() { return this.benMode === 'other' ? this.benName.trim() : ''; }
   async pick(s: any) {
@@ -253,10 +255,11 @@ const startMs = (b: { date: string; start: number }) => { const [y, m, d] = b.da
           @if (b.needsAttention) { <span class="chip warn" data-testid="attention">⚠ Requiere atención</span> }
           @if (b.modification) { <span class="chip" data-testid="mod-flag">✎ Modificación pendiente</span> }
         </header>
-        <p>{{ fmt(b.date) }} · {{ t(b.start) }}–{{ t(b.end) }} · {{ b.beneficiary }} · Código {{ b.code }}</p>
+        <p class="when"><b>{{ long(b.date) }}</b><span class="time">{{ t(b.start) }} – {{ t(b.end) }}</span></p>
+        <p class="meta muted">Para: {{ b.beneficiary }} · Código {{ b.code }}</p>
         @if (b.specialist) { <p>Especialista: <b>{{ b.specialist }}</b></p> }
         @if (b.reason) { <p>Motivo: {{ b.reason }}</p> }
-        @if (b.modification) { <p>Horario solicitado: {{ fmt(b.modification.date) }} · {{ t(b.modification.start) }}–{{ t(b.modification.end) }}</p> }
+        @if (b.modification) { <p>Horario solicitado: <b>{{ long(b.modification.date) }}</b>, {{ t(b.modification.start) }} – {{ t(b.modification.end) }}</p> }
         @if (!past) {
           <div class="row">
             @if (canCancel(b)) { <button class="btn" (click)="askCancel(b)" data-testid="cancel">Cancelar</button> }
@@ -278,7 +281,7 @@ const startMs = (b: { date: string; start: number }) => { const [y, m, d] = b.da
             <p class="muted small">Solo cambian la fecha y el horario. Para cambiar el servicio o la persona, cancela y crea otra cita.</p>
             <slot-picker [serviceId]="b.serviceId" [modifyBookingId]="b.id" (selection)="msel.set($event)" />
             @if (msel(); as s) {
-              <p>Nuevo horario: <b>{{ fmt(s.date) }} {{ t(s.start) }}–{{ t(s.end) }}</b></p>
+              <p>Nuevo horario: <b>{{ long(s.date) }}, {{ t(s.start) }} – {{ t(s.end) }}</b></p>
               <button class="btn primary" (click)="sendModify(b)" data-testid="modify-submit">Enviar modificación</button>
             }
             <button class="btn" (click)="closeModify()">Cerrar</button>
@@ -292,7 +295,7 @@ export class MyBookingsPage implements OnInit {
   private api = inject(Api);
   upcoming = signal<any[]>([]); history = signal<any[]>([]); msg = signal(''); error = signal('');
   cancelling = signal<any>(null); modifying = signal<any>(null); msel = signal<Selection | null>(null); reason = '';
-  fmt = fmtDate; t = hhmm; st = (s: string) => STATUS_ES[s]; icon = (s: string) => STATUS_ICON[s];
+  fmt = fmtDate; long = fmtLong; t = hhmm; st = (s: string) => STATUS_ES[s]; icon = (s: string) => STATUS_ICON[s];
   async ngOnInit() { await this.load(); }
   async load() { const r = await this.api.get('/bookings'); this.upcoming.set(r.upcoming); this.history.set(r.history); }
   canCancel(b: any) { return ['PENDING', 'CONFIRMED'].includes(b.status) && Date.now() < startMs(b); }
