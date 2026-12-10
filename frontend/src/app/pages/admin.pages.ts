@@ -343,7 +343,7 @@ export class ServicesAdminPage implements OnInit {
         <span-editor [spans]="sp.spans" />
         <button class="btn primary" (click)="saveSpecial()" data-testid="sp-save">Guardar horario especial</button>
       </div>
-      <ul class="list">@for (s of special(); track s.id) { <li><span><b>{{ long(s.date) }}</b> · {{ spansT(s.spans) }}</span> <button class="btn ghost" (click)="delSpecial(s)">Quitar</button></li> }</ul>
+      <ul class="list items">@for (s of special(); track s.id) { <li><span><b>{{ long(s.date) }}</b> · {{ spansT(s.spans) }}</span> <button class="btn ghost" (click)="delSpecial(s)">Quitar</button></li> }</ul>
     </section>
 
     <section class="card">
@@ -359,7 +359,7 @@ export class ServicesAdminPage implements OnInit {
         <label>Motivo (interno) <input name="br" [(ngModel)]="bl.reason"></label>
         <button class="btn primary" (click)="saveBlock()" data-testid="bl-save">Bloquear</button>
       </div>
-      <ul class="list">@for (b of blocks(); track b.id) { <li><span><b>{{ long(b.dateFrom) }}</b>{{ b.dateTo !== b.dateFrom ? ' a ' + long(b.dateTo) : '' }}{{ b.startMin != null ? ' · ' + h(b.startMin) + '–' + h(b.endMin) : ' · día completo' }}{{ b.reason ? ' · ' + b.reason : '' }}</span>
+      <ul class="list items">@for (b of blocks(); track b.id) { <li><span><b>{{ long(b.dateFrom) }}</b>{{ b.dateTo !== b.dateFrom ? ' a ' + long(b.dateTo) : '' }}{{ b.startMin != null ? ' · ' + h(b.startMin) + '–' + h(b.endMin) : ' · día completo' }}{{ b.reason ? ' · ' + b.reason : '' }}</span>
         <button class="btn ghost" (click)="delBlock(b)">Quitar</button></li> }</ul>
     </section>
   `,
@@ -419,7 +419,7 @@ export class HoursPage implements OnInit {
         }
         <button class="btn" (click)="saveSchedule(s)">Guardar jornada</button>
         <h4>Ausencias</h4>
-        <ul class="list">@for (a of s.absences; track a.id) { <li><span><b>{{ long(a.date) }}</b>{{ a.startMin != null ? ' · ' + h(a.startMin) + '–' + h(a.endMin) : ' · día completo' }}{{ a.reason ? ' · ' + a.reason : '' }}</span>
+        <ul class="list items">@for (a of s.absences; track a.id) { <li><span><b>{{ long(a.date) }}</b>{{ a.startMin != null ? ' · ' + h(a.startMin) + '–' + h(a.endMin) : ' · día completo' }}{{ a.reason ? ' · ' + a.reason : '' }}</span>
           <button class="btn ghost" (click)="delAbs(a)">Quitar</button></li> }</ul>
         <div class="row">
           <input type="date" [(ngModel)]="abs.date" [name]="'ad' + s.id" aria-label="Fecha de ausencia">

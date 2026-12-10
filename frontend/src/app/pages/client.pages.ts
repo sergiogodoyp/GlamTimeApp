@@ -382,14 +382,16 @@ export class ProfilePage implements OnInit {
   selector: 'page-notifications',
   standalone: true,
   template: `
-    <h1>Avisos <span class="badge" data-testid="unread-count">{{ unread() }}</span></h1>
-    <button class="btn" (click)="all()" [disabled]="!unread()" data-testid="read-all">Marcar todos como leídos</button>
-    <ul class="list">
+    <header class="page-head">
+      <h1>Avisos <span class="count" data-testid="unread-count">{{ unread() }}</span></h1>
+      <button class="btn" (click)="all()" [disabled]="!unread()" data-testid="read-all">Marcar todos como leídos</button>
+    </header>
+    <ul class="notifs">
       @for (n of items(); track n.id) {
-        <li class="card" [class.unread]="!n.read" [attr.data-testid]="'notif-' + n.id">
-          <b>{{ n.title }}</b> <small class="muted">{{ when(n.at) }}</small>
+        <li class="notif" [class.new]="!n.read" [attr.data-testid]="'notif-' + n.id">
+          <div class="head"><b>{{ n.title }}</b><time class="muted small">{{ when(n.at) }}</time></div>
           <pre>{{ n.body }}</pre>
-          @if (!n.read) { <button class="btn" (click)="read(n)">Marcar como leído</button> }
+          @if (!n.read) { <div class="foot"><button class="btn" (click)="read(n)">Marcar como leído</button></div> }
         </li>
       }
     </ul>

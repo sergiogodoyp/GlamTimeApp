@@ -235,9 +235,9 @@ h2.cap::first-letter,dd.cap::first-letter{text-transform:uppercase}
 .row.day{padding:6px 0;border-top:1px solid var(--line);gap:4px 12px}
 .row.day:first-of-type{border-top:0}
 .dayname{min-width:120px;font-weight:600}
-.list li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
-.list li:first-child{border-top:0}
-.list li>span{flex:1 1 220px}
+.items li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:8px 0;border-top:1px solid var(--line)}
+.items li:first-child{border-top:0}
+.items li>span{flex:1 1 220px}
 .card h2{margin-top:0}
 .spec header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .spec .name{font-size:1.1rem}
@@ -259,3 +259,34 @@ span-editor select{min-height:40px;padding:6px 8px;min-width:84px}
 span-editor .btn{min-height:40px;padding:4px 12px;font-size:.9rem}
 .row.day{gap:4px 12px;padding:8px 0}
 .dayname{flex:0 0 110px}
+
+/* Avisos */
+.page-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:8px 0 4px}
+.page-head h1{margin:.2em 0;display:flex;align-items:center;gap:10px}
+.count{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 9px;border-radius:999px;background:var(--brand);color:#fff;font-size:.9rem;font-weight:700;letter-spacing:0;font-variant-numeric:tabular-nums}
+.notifs{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.notif{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow)}
+.notif.new{border-left:5px solid var(--brand);background:var(--brand-l)}
+.notif .head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 12px}
+.notif .head b{font-size:1.02rem}
+.notif pre{margin:8px 0 0;color:var(--fg);line-height:1.6}
+.notif .foot{display:flex;justify-content:flex-end;margin-top:10px}
+
+/* Alineación de filas de formulario: todos los controles comparten la misma línea base inferior y la misma altura */
+.row,.filters,.card.row{align-items:flex-end}
+.row>label,.filters>label,.card.row>label{margin:0}
+.row>.btn,.filters>.btn,.card.row>.btn,.row>input,.row>select,.row>span-editor,.row>.span-row{margin:0}
+.card.row .btn{margin-bottom:0}
+.row label.check,.filters label.check{margin:0;min-height:44px;align-items:center}
+.row>small,.card.row>small{align-self:center;flex:1 1 100%;margin:0}
+span-editor{min-height:44px;align-items:center}
+span-editor select,span-editor .btn{min-height:44px}
+.row.day{align-items:center}
+.row.day>label.check{min-height:44px}
+.filters{align-items:flex-end;gap:12px}
+.filters>label{flex:1 1 150px}
+.drawer .row{align-items:center}
+.drawer .row>label.check{flex:1 1 auto}
+.svc .foot{align-items:center}
+.person .btn,.spec header .btn{margin:0}
+.person{align-items:center}
