@@ -8,6 +8,7 @@ import { filter } from 'rxjs';
   standalone: true,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
+    <div class="chrome">
     <header class="topbar">
       <a class="brand" routerLink="/" aria-label="GlamTime, inicio">✂ GlamTime</a>
       @if (auth.user(); as u) {
@@ -37,6 +38,7 @@ import { filter } from 'rxjs';
         }
       </nav>
     }
+    </div>
     <main class="page"><router-outlet /></main>
   `,
 })

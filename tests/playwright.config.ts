@@ -9,7 +9,8 @@ export default defineConfig({
   workers: 1,
   timeout: 30_000,
   reporter: [['list'], ['html', { open: 'never' }], ['json', { outputFile: 'results/results.json' }]],
-  use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure', screenshot: 'only-on-failure' },
+  // SLOWMO=700 (ms) enlentece cada acción para verlas con --headed
+  use: { baseURL: `http://localhost:${PORT}`, trace: 'retain-on-failure', screenshot: 'only-on-failure', launchOptions: { slowMo: Number(process.env.SLOWMO ?? 0) } },
   webServer: {
     command: 'npm --prefix ../backend run test:server',
     url: `http://localhost:${PORT}/api/health`,

@@ -1,6 +1,6 @@
 :root{--brand:#8e3b6b;--brand-d:#6d2850;--brand-l:#f6ebf1;--bg:#faf7f9;--fg:#2a2229;--muted:#6b6270;--line:#e3dbe1;--ok:#17703d;--warn:#8a5a00;--err:#b3261e;--card:#fff;--radius:12px;--shadow:0 1px 2px rgba(42,34,41,.06),0 2px 8px rgba(42,34,41,.05)}
 *{box-sizing:border-box}
-html{font-size:16px;-webkit-text-size-adjust:100%}
+html{font-size:100%;-webkit-text-size-adjust:100%}
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--fg);line-height:1.5;overflow-wrap:anywhere}
 main{max-width:1100px;margin:0 auto;padding:16px 16px 48px}
 h1{font-size:1.5rem;line-height:1.25;margin:.5em 0 .6em}
@@ -43,7 +43,7 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
 label{display:flex;flex-direction:column;gap:4px;font-size:.95rem;font-weight:500;margin:10px 0}
 label.check{flex-direction:row;align-items:center;gap:10px;font-weight:400;min-height:44px}
-input,select,textarea{font:inherit;font-size:16px;padding:10px 12px;border:1px solid #9a909e;border-radius:10px;min-height:44px;background:#fff;color:var(--fg);max-width:100%}
+input,select,textarea{font:inherit;font-size:1rem;padding:10px 12px;border:1px solid #9a909e;border-radius:10px;min-height:44px;background:#fff;color:var(--fg);max-width:100%}
 input:focus,select:focus,textarea:focus{border-color:var(--brand)}
 input[type=checkbox],input[type=radio]{min-height:auto;width:22px;height:22px;accent-color:var(--brand)}
 .row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:flex-end;margin:8px 0}
@@ -290,3 +290,85 @@ span-editor select,span-editor .btn{min-height:44px}
 .svc .foot{align-items:center}
 .person .btn,.spec header .btn{margin:0}
 .person{align-items:center}
+
+/* Horarios como rango (09:00 – 09:30) */
+.slots{grid-template-columns:repeat(2,minmax(0,1fr))}
+.slot b{font-size:1rem;white-space:nowrap;letter-spacing:0}
+@media (min-width:420px){.slots{grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr))}}
+@media (min-width:700px){.slots{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+
+/* Grupos de botones: separación constante (12 px) y ajuste al ancho */
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+.actions .btn{flex:0 1 auto}
+.ok-card h2{margin-top:0}
+.ok-card p{margin:6px 0}
+.ok-card .actions{margin-top:18px}
+.alert .btn{margin:0}
+:not(.row):not(.actions):not(.foot):not(.person):not(.alert):not(.filters):not(.page-head):not(header):not(.user):not(.nav)>.btn+.btn{margin-left:12px}
+@media (max-width:420px){.actions .btn{flex:1 1 100%}}
+
+/* Panel de detalle: siempre por encima de la barra superior, con fondo atenuado y botón Cerrar visible */
+.scrim{position:fixed;inset:0;background:rgba(42,34,41,.32);z-index:60;animation:scrim-in .2s var(--ease)}
+@keyframes scrim-in{from{opacity:0}to{opacity:1}}
+.drawer{z-index:61}
+.drawer-head{position:sticky;top:-16px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:-16px -16px 12px;padding:12px 16px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line)}
+.drawer-head h2{margin:0;padding:0;font-size:1.1rem;min-width:0}
+.drawer-head .close{position:static;flex:0 0 auto;width:auto;padding:4px 14px;min-height:40px}
+.drawer .close{position:static}
+
+/* =====================================================================
+   Adaptación a celular, tablet y zoom
+   ===================================================================== */
+/* Barra y pestañas forman un solo bloque fijo: la altura puede crecer con el zoom o el tamaño de texto sin solaparse */
+.chrome{position:sticky;top:0;z-index:50}
+.topbar,.subnav{position:static}
+.topbar{flex-wrap:wrap;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.subnav{padding-left:max(12px,env(safe-area-inset-left))}
+main{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-bottom:max(48px,env(safe-area-inset-bottom))}
+.nav{flex-wrap:wrap;justify-content:flex-end}
+.brand{min-width:0}
+@media (max-width:380px){
+  .topbar{padding-left:12px;padding-right:12px;gap:4px 8px}
+  .nav a{padding:10px 8px;font-size:.92rem}
+  .brand{font-size:1.1rem}
+  main{padding-left:12px;padding-right:12px}
+}
+/* Tablet: más aire y columnas útiles */
+@media (min-width:600px) and (max-width:1023px){
+  main{padding-left:24px;padding-right:24px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr))}
+  .svc .fields{grid-template-columns:1.2fr 2fr 1fr}
+  .notifs{grid-template-columns:1fr}
+}
+/* Pantallas anchas: listas en dos columnas para aprovechar el espacio */
+@media (min-width:1100px){
+  .person{max-width:760px}
+}
+/* Pantallas bajas (celular horizontal o zoom alto): el panel de detalle y los diálogos se desplazan */
+@media (max-height:520px){
+  .drawer{width:min(560px,100%)}
+  .topbar{min-height:48px}
+  .subnav a{min-height:42px}
+}
+/* Zoom o texto grande: nada se corta, todo se desplaza o se parte */
+img,svg,video{max-width:100%;height:auto}
+.table{max-width:100%}
+.card,.alert,.notif,.booking{min-width:0}
+.dates{max-width:100%}
+
+/* Campos que se encogen con el contenedor (zoom, texto grande, ventanas estrechas) */
+label,.row>*,.filters>*,.card.row>*{min-width:0}
+label:not(.check)>input,label:not(.check)>select,label:not(.check)>textarea{width:100%;min-width:0}
+.row>input:not([type=checkbox]):not([type=radio]),.row>select{min-width:0;max-width:100%}
+.status{white-space:normal}
+@media (max-width:520px){dl{grid-template-columns:minmax(0,1fr);gap:0}dd{margin-bottom:8px}}
+/* Horarios: el ancho mínimo se mide en rem, así las columnas se reducen solas cuando el texto crece */
+.slots,.slots{grid-template-columns:repeat(auto-fill,minmax(min(100%,8.5rem),1fr))!important}
+.slot b{white-space:normal}
+
+/* Barra superior: los botones nunca se parten letra por letra; si no caben, el grupo pasa a otra línea */
+.topbar .btn,.topbar a,.user .bell,.badge{white-space:nowrap;overflow-wrap:normal;word-break:keep-all}
+.user{flex:0 0 auto;flex-wrap:nowrap}
+.user .bell,.topbar .btn{flex:0 0 auto}
+.topbar .brand{flex:1 1 auto}
+@media (max-width:360px){.topbar .btn{padding:4px 10px}.user .bell{padding:0 6px}}

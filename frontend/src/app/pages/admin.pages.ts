@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, OnInit, Output, inject, signal } from '@angular/core';
+import { Component, EventEmitter, HostListener, Input, OnInit, Output, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, DOW_NAMES, STATUS_ES, STATUS_ICON, errMsg, fmtDate, fmtDateTime, fmtLong, hhmm, spansText } from '../core';
 
@@ -127,7 +127,7 @@ export class SpanEditor { @Input({ required: true }) spans!: [number, number][];
           <thead><tr><th>Hora</th><th>Cupos libres</th><th>Citas</th></tr></thead>
           <tbody>
             @for (i of a.intervals; track i.start) {
-              <tr><td>{{ t(i.start) }}</td><td>{{ i.free }} de {{ i.capacity }}</td>
+              <tr><td>{{ t(i.start) }} – {{ t(i.end) }}</td><td>{{ i.free }} de {{ i.capacity }}</td>
                 <td>@for (b of i.bookings; track b.id) { <a href="javascript:void(0)" class="chip" (click)="openById(b.id)">{{ b.code }} · {{ b.service }} · {{ b.specialist || 'sin asignar' }} · {{ st(b.status) }}</a> }</td></tr>
             }
           </tbody>
@@ -136,9 +136,12 @@ export class SpanEditor { @Input({ required: true }) spans!: [number, number][];
     }
 
     @if (sel(); as b) {
-      <div class="drawer" role="dialog" aria-label="Detalle de la cita" data-testid="detail">
-        <button class="btn ghost close" (click)="sel.set(null)" aria-label="Cerrar">✕</button>
-        <h2>{{ b.service }} · {{ b.code }}</h2>
+      <div class="scrim" (click)="sel.set(null)" aria-hidden="true" data-testid="detail-scrim"></div>
+      <div class="drawer" role="dialog" aria-modal="true" aria-label="Detalle de la cita" data-testid="detail">
+        <div class="drawer-head">
+          <h2>{{ b.service }} · {{ b.code }}</h2>
+          <button class="btn close" (click)="sel.set(null)" data-testid="close-detail" aria-label="Cerrar detalle">✕ Cerrar</button>
+        </div>
         <p><span class="status" [attr.data-status]="b.status" data-testid="d-status">{{ icon(b.status) }} {{ st(b.status) }}</span>
           @if (b.needsAttention) { <span class="chip warn" data-testid="d-attention">⚠ Requiere atención</span> }</p>
         <dl>
@@ -223,6 +226,7 @@ export class AgendaPage implements OnInit {
   fmt = fmtDate; long = fmtLong; t = hhmm; st = (s: string) => STATUS_ES[s]; icon = (s: string) => STATUS_ICON[s]; when = fmtDateTime;
   names = (a: any[]) => a.map((x) => x.name).join(', ');
 
+  @HostListener('document:keydown.escape') closeOnEsc() { if (this.sel()) this.sel.set(null); }
   async ngOnInit() { await this.loadList(); this.allSpecs.set((await this.api.get('/admin/specialists')).filter((s: any) => s.active)); }
   async loadList() {
     const p: any = {};

@@ -38,8 +38,8 @@ export interface Selection { date: string; start: number; end: number; expiresAt
       <div class="slots" data-testid="slots">
         @for (s of slots(); track s.start) {
           <button type="button" class="slot" [class]="'slot s-' + s.state" [disabled]="!s.selectable || !verified()"
-            [attr.data-testid]="'slot-' + s.start" [attr.data-state]="s.state" (click)="toggle(s)">
-            <b>{{ t(s.start) }}</b><span>{{ icon(s.state) }} {{ s.label }}</span>
+            [attr.data-testid]="'slot-' + s.start" [attr.data-state]="s.state" [attr.aria-label]="'de ' + t(s.start) + ' a ' + t(s.end) + ', ' + s.label" (click)="toggle(s)">
+            <b>{{ t(s.start) }} – {{ t(s.end) }}</b><span>{{ icon(s.state) }} {{ s.label }}</span>
           </button>
         }
         @if (!slots().length) { <p class="muted">No hay horarios de atención para esta fecha.</p> }
@@ -145,8 +145,10 @@ export class SlotPicker implements OnInit, OnDestroy {
         <h2>¡Solicitud enviada!</h2>
         <p>Código <b data-testid="code">{{ b.booking.code }}</b></p>
         <p data-testid="notice">{{ b.notice }}</p>
-        <a class="btn primary" routerLink="/cliente/mis-reservas">Ver mis reservas</a>
-        <button class="btn" (click)="again()">Hacer otra reserva</button>
+        <div class="actions">
+          <a class="btn primary" routerLink="/cliente/mis-reservas">Ver mis reservas</a>
+          <button class="btn" (click)="again()">Hacer otra reserva</button>
+        </div>
       </section>
     } @else {
       <h2>1. Servicio</h2>
@@ -271,8 +273,10 @@ const startMs = (b: { date: string; start: number }) => { const [y, m, d] = b.da
           <div class="alert warn" data-testid="cancel-box">
             <p>¿Seguro que deseas cancelar esta cita? Esta acción no se puede deshacer.</p>
             <input placeholder="Motivo (opcional)" [(ngModel)]="reason" name="reason">
-            <button class="btn primary" (click)="doCancel(b)" data-testid="cancel-confirm">Sí, cancelar</button>
-            <button class="btn" (click)="cancelling.set(null)">No</button>
+            <div class="actions">
+              <button class="btn primary" (click)="doCancel(b)" data-testid="cancel-confirm">Sí, cancelar</button>
+              <button class="btn" (click)="cancelling.set(null)">No</button>
+            </div>
           </div>
         }
         @if (modifying()?.id === b.id) {
@@ -282,9 +286,11 @@ const startMs = (b: { date: string; start: number }) => { const [y, m, d] = b.da
             <slot-picker [serviceId]="b.serviceId" [modifyBookingId]="b.id" (selection)="msel.set($event)" />
             @if (msel(); as s) {
               <p>Nuevo horario: <b>{{ long(s.date) }}, {{ t(s.start) }} – {{ t(s.end) }}</b></p>
-              <button class="btn primary" (click)="sendModify(b)" data-testid="modify-submit">Enviar modificación</button>
-            }
-            <button class="btn" (click)="closeModify()">Cerrar</button>
+              }
+            <div class="actions">
+              @if (msel()) { <button class="btn primary" (click)="sendModify(b)" data-testid="modify-submit">Enviar modificación</button> }
+              <button class="btn" (click)="closeModify()">Cerrar</button>
+            </div>
           </div>
         }
       </article>
