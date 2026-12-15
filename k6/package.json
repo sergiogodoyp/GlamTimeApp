@@ -1,0 +1,12 @@
+{
+  "name": "glamtime-k6",
+  "version": "1.4.0",
+  "private": true,
+  "scripts": {
+    "test": "node run.cjs all",
+    "test:booking": "node run.cjs booking-flow",
+    "test:availability": "node run.cjs availability",
+    "test:race": "node run.cjs last-slot-race",
+    "test:open": "node run.cjs all --open"
+  }
+}

@@ -8,3 +8,5 @@ backend/data/
 tests/test-results/
 tests/playwright-report/
 tests/results/
+tests/reports/
+k6/reports/

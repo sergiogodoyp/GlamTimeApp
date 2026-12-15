@@ -1,6 +1,6 @@
 // 5 usuarios compiten por el mismo horario: solo un bloqueo debe tener éxito (RN-02 / concurrencia).
 import http from 'k6/http';
-import { check } from 'k6';
+import { check, sleep } from 'k6';
 import { BASE, J, resetSeed, auth } from './common.js';
 export const options = { scenarios: { carrera: { executor: 'per-vu-iterations', vus: 5, iterations: 1 } }, thresholds: { checks: ['rate==1.0'] } };
 export function setup() {
@@ -27,4 +27,6 @@ export function teardown(d) {
   const me = http.get(`${BASE}/api/test/db/holds`, J);
   const n = (me.json() || []).length;
   check(me, { 'solo un bloqueo vigente': () => n === 1 });
+  // La carrera dura menos de un segundo: esta pausa deja que el reporte HTML de k6 reúna datos suficientes para graficar
+  sleep(5);
 }
