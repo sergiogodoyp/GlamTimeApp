@@ -28,7 +28,7 @@ async function measure(page: Page) {
     return { W, docW: document.documentElement.scrollWidth, bad: [...new Set(bad)].slice(0, 6) };
   });
 }
-test('TC-216 Diseño responsivo: sin desbordes horizontales en celular, tablet y escritorio', async ({ page, request, isMobile }) => {
+test('RESP-01 Diseño responsivo: sin desbordes horizontales en celular, tablet y escritorio', async ({ page, request, isMobile }) => {
   test.skip(isMobile, 'La prueba ya recorre tamaños de celular y tablet');
   test.setTimeout(400_000);
   if (TEXT) await page.addInitScript((t) => { const st = document.createElement("style"); st.textContent = "html{font-size:" + t + "% !important}"; document.addEventListener("DOMContentLoaded", () => document.head.appendChild(st)); }, TEXT);

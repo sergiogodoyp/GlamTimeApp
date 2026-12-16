@@ -1,5 +1,5 @@
 // Sprint 4 — HU-012, HU-014, HU-013, HU-015, HU-016, HU-017, HU-018 (casos TC-135 a TC-172)
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../support/evidencia';
 import {
   D, PERSONAS, SP, Client, adminAction, avail, book, dbRows, deactivateSpecialists, h, hold, login, outbox, reset, seedBooking,
   setNow, setSchedule, slot,

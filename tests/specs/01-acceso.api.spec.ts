@@ -1,5 +1,5 @@
 // Sprint 1 — HU-021, HU-022, HU-001, HU-002, HU-003, HU-023 (casos TC-001 a TC-052)
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../support/evidencia';
 import { D, PERSONAS, Client, advance, anon, book, login, outbox, reset, seedBooking, setNow, tokens } from '../support/api';
 
 const M = {

@@ -1,6 +1,6 @@
 // Sprint 2 — HU-004, HU-006, HU-007, HU-005 (casos TC-053 a TC-078)
-import { expect, test } from '@playwright/test';
-import { D, S, SP, Client, avail, book, h, hold, login, outbox, reset, seedBooking, slot, PERSONAS } from '../support/api';
+import { expect, test } from '../support/evidencia';
+import { D, S, SP, Client, avail, book, h, hold, ivs, login, outbox, reset, seedBooking, slot, PERSONAS } from '../support/api';
 
 let marta: Client;
 test.beforeEach(async ({ request }) => {
@@ -65,6 +65,18 @@ test.describe('HU-006 Horario semanal', () => {
     expect(starts).toContain(h(15));
     expect(starts).toContain(h(18, 30));
     expect(starts).not.toContain(h(19)); // TC-084: ningún intervalo fuera de los tramos
+  });
+  test('TC-084 muestra intervalos de 30 min solo dentro de los tramos del horario partido', async ({ request }) => {
+    // Horario partido 09:00–13:00 y 15:00–19:00; se consulta el 15/12/2026 (D)
+    expect((await marta.put('/admin/hours/weekly', weekly([[540, 780], [900, 1140]]))).status).toBe(200);
+    const ana = await login(request, 'ana');
+    const a = await avail(ana, { date: D });
+    expect(a.status).toBe(200);
+    const starts: number[] = a.body.intervals.map((i: any) => i.start);
+    const esperados = [...ivs(540, 780), ...ivs(900, 1140)];
+    expect(starts).toEqual(esperados); // exactamente 8 + 8 intervalos, de 09:00 a 13:00 y de 15:00 a 19:00
+    expect(starts.filter((s) => s >= 780 && s < 900)).toEqual([]); // ninguno entre 13:00 y 15:00
+    expect(starts.every((s) => (s - 540) % 30 === 0)).toBe(true);
   });
   test('TC-061 rechaza tramos superpuestos o invertidos', async () => {
     for (const spans of [[[540, 780], [720, 900]], [[780, 540]], [[540, 540]]]) {

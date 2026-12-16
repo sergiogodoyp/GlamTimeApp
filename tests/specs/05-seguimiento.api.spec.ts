@@ -1,5 +1,5 @@
 // Sprint 5 — HU-020, HU-024, HU-025, HU-019, HU-026 + transversales DoD (casos TC-173 a TC-211, TC-216)
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../support/evidencia';
 import {
   D, PERSONAS, S, SP, Client, adminAction, anon, avail, dbRows, deactivateSpecialists, h, hold, login, outbox, reset, seedBooking,
   setNow, slot, tokens,

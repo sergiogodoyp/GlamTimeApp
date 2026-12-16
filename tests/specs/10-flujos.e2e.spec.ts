@@ -1,5 +1,5 @@
 import { test, expect, Page } from '@playwright/test';
-import { PERSONAS, Persona, reset, advance, seedBooking, setNow, D } from '../support/api';
+import { PERSONAS, Persona, login, ivs, reset, advance, seedBooking, setNow, D } from '../support/api';
 
 async function loginUI(page: Page, who: Persona) {
   await page.goto('/login');
@@ -65,4 +65,38 @@ test('TC-081 Administrador ve la agenda del día con cupos libres', async ({ pag
   await loginUI(page, 'marta');
   await page.getByTestId('tab-day').click();
   await expect(page.getByTestId('day-table')).toBeVisible();
+});
+
+// TC-212 (RNF-02): el flujo de reserva completo debe funcionar igual en cada navegador soportado.
+// Se ejecuta en cada proyecto E2E: Chrome, Edge, Safari de escritorio (WebKit), Safari iOS (iPhone 14) y Chrome Android (Pixel 7).
+// Internet Explorer 11 quedó fuera del alcance (decisión del 15/12/2026, RNF-02 / P-21).
+test('TC-212 Flujo de reserva completo en el navegador del proyecto', async ({ page }, testInfo) => {
+  testInfo.annotations.push({ type: 'navegador', description: testInfo.project.name });
+  await loginUI(page, 'ana');
+  await page.getByTestId('service-1').click(); // Corte
+  await page.getByTestId('date-2026-12-16').click();
+  await expect(page.getByTestId('slots')).toBeVisible();
+  await page.getByTestId('slot-600').click();
+  await expect(page.getByTestId('timer')).toBeVisible();
+  await page.getByTestId('submit').click();
+  await expect(page.getByTestId('success')).toBeVisible();
+  await expect(page.getByTestId('code')).toContainText(/RES-/);
+  await page.goto('/cliente/mis-reservas');
+  await expect(page.getByText(/Pendiente/i).first()).toBeVisible();
+});
+
+// TC-084 (HU-009 CA-02): con horario partido, la pantalla solo ofrece intervalos dentro de los tramos.
+test('TC-084 La pantalla muestra intervalos de 09:00 a 13:00 y de 15:00 a 19:00, ninguno entre 13:00 y 15:00', async ({ page, request }) => {
+  const marta = await login(request, 'marta');
+  const dias = [0, 1, 2, 3, 4, 5, 6].map((d) => ({ dow: d, open: d !== 0, spans: d !== 0 ? [[540, 780], [900, 1140]] : [] }));
+  expect((await marta.put('/admin/hours/weekly', { days: dias })).status).toBe(200);
+  await loginUI(page, 'ana');
+  await page.getByTestId('service-1').click();
+  await page.getByTestId('date-2026-12-15').click();
+  await expect(page.getByTestId('slots')).toBeVisible();
+  const visibles = (await page.locator('[data-testid^="slot-"]').evaluateAll((els) => els.map((e) => Number((e as HTMLElement).dataset.testid!.replace('slot-', '')))));
+  const esperados = [...ivs(540, 780), ...ivs(900, 1140)];
+  expect(visibles.sort((x, y) => x - y)).toEqual(esperados);
+  await expect(page.getByTestId('slot-780')).toHaveCount(0);
+  await expect(page.getByTestId('slot-840')).toHaveCount(0);
 });

@@ -20,6 +20,7 @@ export default defineConfig({
   projects: [
     { name: 'api', testMatch: /.*\.api\.spec\.ts/ },
     { name: 'e2e-chromium', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'e2e-edge', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['Desktop Edge'], channel: 'msedge' } },
     { name: 'e2e-webkit', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
     { name: 'e2e-ios', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['iPhone 14'] } },
     { name: 'e2e-android', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['Pixel 7'] } },

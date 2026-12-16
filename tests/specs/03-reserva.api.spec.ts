@@ -1,5 +1,5 @@
 // Sprint 3 — HU-008, HU-009, HU-010, HU-011 (casos TC-079 a TC-134)
-import { expect, test } from '@playwright/test';
+import { expect, test } from '../support/evidencia';
 import {
   D, PERSONAS, S, SP, Client, advance, anon, avail, book, dbRows, deactivateSpecialists, h, hold, ivs, login, outbox, reset,
   seedBooking, seedHold, setNow, setSchedule, slot, tick,

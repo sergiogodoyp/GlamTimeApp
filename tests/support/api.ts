@@ -1,4 +1,5 @@
 import { APIRequestContext, expect } from '@playwright/test';
+import { registrar } from './evidencia';
 
 export const D = '2026-12-15'; // martes, "hoy" por defecto de la semilla
 export const h = (hh: number, mm = 0) => hh * 60 + mm;
@@ -25,6 +26,7 @@ export class Client {
     });
     let body: any = null;
     try { body = await r.json(); } catch { /* sin cuerpo */ }
+    registrar({ metodo: method, url: '/api' + url, request: data, status: r.status(), response: body });
     return { status: r.status(), body };
   }
   get = (u: string) => this.call('GET', u);

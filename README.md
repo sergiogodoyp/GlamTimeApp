@@ -1,77 +1,312 @@
-# GlamTime — app de reservas para centro de belleza (v1.4)
+# GlamTime
 
-Backend Node 20 + TypeScript (Express, PostgreSQL), frontend Angular 19, pruebas Playwright (API + E2E) y k6. Todo se puede levantar con Docker.
+> Aplicación web de reservas para un centro de belleza: el cliente agenda su cita en línea y el equipo administra solicitudes, servicios, profesionales y horarios.
 
-## Ejecutar con Docker (recomendado)
-```powershell
-docker compose up -d --build        # PostgreSQL + API + frontend -> http://localhost:3000 (con datos demo)
-docker compose down                 # detiene; los datos quedan en el volumen pgdata ("down -v" los borra)
+![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=nodedotjs&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-19-DD0031?logo=angular&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Playwright](https://img.shields.io/badge/Tests-Playwright-2EAD33?logo=playwright&logoColor=white)
+![k6](https://img.shields.io/badge/Performance-k6-7D64FF?logo=k6&logoColor=white)
+
+Proyecto de ejemplo (versión 1.4) de *Quality Engineering* de punta a punta: requisitos, historias de usuario, estrategia basada en riesgos, pruebas automatizadas y reportes.
+
+## Tabla de contenidos
+
+- [Características](#características)
+- [Tecnologías](#tecnologías)
+- [Arquitectura](#arquitectura)
+- [Inicio rápido](#inicio-rápido)
+- [Configuración](#configuración)
+- [Desarrollo local](#desarrollo-local)
+- [Pruebas](#pruebas)
+- [Reportes](#reportes)
+- [Estructura del proyecto](#estructura-del-proyecto)
+- [Documentación](#documentación)
+- [Decisiones técnicas](#decisiones-técnicas)
+- [Solución de problemas](#solución-de-problemas)
+- [Contribuir](#contribuir)
+- [Seguridad](#seguridad)
+- [Licencia](#licencia)
+
+## Características
+
+**Clientes**
+- Registro con verificación de correo y restablecimiento de contraseña.
+- Reserva de servicios con horarios disponibles en tramos (09:00 – 09:30) y bloqueo temporal del cupo con contador.
+- Consulta del estado de sus reservas.
+
+**Administración**
+- Aprobación y gestión de solicitudes de reserva.
+- Configuración de servicios, profesionales y horarios (incluido el horario partido).
+- Roles Owner y Admin, con invitaciones por correo.
+
+**Transversales**
+- Diseño responsivo (de 320 a 1280 px y texto ampliado hasta 200 %).
+- Notificaciones por correo con reintentos.
+- Control de concurrencia para que dos personas no tomen el mismo cupo.
+
+## Tecnologías
+
+| Capa | Herramientas |
+|---|---|
+| Frontend | Angular 19 |
+| Backend | Node.js 20, TypeScript, Express, Nodemailer |
+| Base de datos | PostgreSQL 16 (driver `pg`) |
+| Infraestructura | Docker, Docker Compose, Mailpit |
+| Calidad | Playwright (API y E2E), Allure Report, k6 |
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+    U[Navegador] -->|HTTP :3000| A["app: Express<br/>API /api + frontend Angular"]
+    A --> D[("PostgreSQL 16")]
+    A -->|SMTP| M["Mailpit (desarrollo)<br/>o proveedor SMTP real"]
+    T[Playwright y k6] -->|HTTP :3100| Q["app-test: servidor de QA<br/>TEST_MODE=1"]
+    Q --> DT[("base glamtime_test")]
 ```
-Variables: `POSTGRES_PASSWORD` (por defecto `glamtime`; cámbiala fuera de desarrollo) y `SEED_DEMO=0` para arrancar sin datos.
-**Correos** (verificación, restablecer contraseña, invitaciones, reservas): por defecto se envían a Mailpit, un buzón de pruebas en http://localhost:8026 (no salen a internet). Para correo real define en un archivo `.env` junto al compose: `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURE` (1 para puerto 465), `SMTP_USER`, `SMTP_PASS` y `MAIL_FROM` (con Gmail usa una contraseña de aplicación y `smtp.gmail.com:587`). Sin `SMTP_HOST` el correo solo se guarda en la tabla `outbox`.
-Servicios: `mailpit`, `db` (PostgreSQL 16, expuesto en `localhost:5433`), `app` (API + frontend, puerto 3000) y `app-test` (perfil `test`, servidor de QA en el puerto 3100).
 
-## Ejecutar sin Docker (desarrollo)
+| Servicio | Descripción | Dirección |
+|---|---|---|
+| `app` | API y frontend | http://localhost:3000 |
+| `db` | PostgreSQL | `localhost:5433` |
+| `mailpit` | Buzón de correo de pruebas | http://localhost:8026 |
+| `app-test` | Servidor de QA (perfil `test`) | http://localhost:3100 |
+
+## Inicio rápido
+
+### Requisitos previos
+
+- [Git](https://git-scm.com/)
+- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (incluye Docker Compose)
+
+### Instalación
+
 ```powershell
-docker compose up -d db                           # solo PostgreSQL en localhost:5433
+git clone https://github.com/sergiogodoyp/GlamTimeApp.git
+```
+
+```powershell
+cd GlamTimeApp
+```
+
+```powershell
+docker compose up -d --build
+```
+
+Abre http://localhost:3000. La base se crea sola y se carga con datos de demostración.
+
+### Cuentas de demostración
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Owner | `marta.salazar@glamtime.pe` | `Clave2026!` |
+| Admin | `rosa.quispe@glamtime.pe` | `Rosa2026!` |
+| Cliente | `ana.perez@dominio.com` | `Clave2026!` |
+
+> Son solo para desarrollo. No cargues los datos demo en un entorno real (`SEED_DEMO=0`).
+
+### Detener
+
+```powershell
+docker compose down
+```
+
+Los datos se conservan en el volumen `pgdata`. Con `docker compose down -v` se borran.
+
+## Configuración
+
+Para cambiar los valores por defecto, copia [`.env.example`](.env.example) como `.env` (solo si aún no tienes uno, para no sobrescribirlo) y complétalo. Docker Compose lo lee automáticamente.
+
+```powershell
+Copy-Item .env.example .env
+```
+
+| Variable | Descripción | Por defecto |
+|---|---|---|
+| `POSTGRES_PASSWORD` | Contraseña de PostgreSQL (cámbiala fuera de desarrollo) | `glamtime` |
+| `SEED_DEMO` | `1` carga datos demo; `0` arranca vacío | `1` en Docker |
+| `SMTP_HOST` | Servidor de correo | `mailpit` |
+| `SMTP_PORT` | Puerto SMTP (465 para TLS) | `1025` |
+| `SMTP_SECURE` | `1` para el puerto 465 | `0` |
+| `SMTP_USER` / `SMTP_PASS` | Credenciales SMTP | vacío |
+| `MAIL_FROM` | Remitente | `GlamTime <no-reply@glamtime.local>` |
+
+**Correo:** por defecto los mensajes llegan a Mailpit y no salen a internet. Para enviar correo real, define las variables `SMTP_*` de tu proveedor (`.env.example` trae el caso de Resend). Con Gmail usa `smtp.gmail.com:587` y una contraseña de aplicación.
+
+> Si copias `.env.example` sin completar `SMTP_PASS`, los correos dejan de llegar a Mailpit porque se usa el proveedor configurado en ese archivo.
+
+## Desarrollo local
+
+Requiere [Node.js 20](https://nodejs.org/) además de Docker (solo para la base).
+
+```powershell
+docker compose up -d db
+```
+
+```powershell
 cd backend; npm install
-cd ..\frontend; npm install; npx ng build         # genera frontend\dist\glamtime\browser
-cd ..\backend; $env:SEED_DEMO=1; npm start        # http://localhost:3000 (DATABASE_URL por defecto: localhost:5433/glamtime)
 ```
-Front con recarga: `cd frontend; npx ng serve` (proxy /api → :3000).
-Datos demo: `marta.salazar@glamtime.pe` / `Clave2026!` (Owner), `rosa.quispe@glamtime.pe` / `Rosa2026!` (Admin), `ana.perez@dominio.com` / `Clave2026!` (cliente).
+
+```powershell
+cd ..\frontend; npm install; npx ng build
+```
+
+```powershell
+cd ..\backend; $env:SEED_DEMO=1; npm start
+```
+
+La aplicación queda en http://localhost:3000. Sin Docker Compose, el archivo `.env` no se lee: define las variables en la terminal.
+
+| Comando | Carpeta | Para qué sirve |
+|---|---|---|
+| `npm run dev` | `backend` | API con recarga automática |
+| `npm run typecheck` | `backend` | Revisión de tipos |
+| `npx ng serve` | `frontend` | Frontend con recarga (proxy `/api` al puerto 3000) |
 
 ## Pruebas
-El servidor de QA usa `TEST_MODE=1` (reloj inyectable, buzón de pruebas, datos semilla) y la base `glamtime_test`. Necesita PostgreSQL: `docker compose up -d db`; Playwright levanta el servidor por su cuenta, o usa el contenedor con `docker compose --profile test up -d --build` (Playwright lo reutiliza en el puerto 3100).
+
+El servidor de QA usa `TEST_MODE=1` (reloj inyectable, buzón de pruebas y datos semilla) sobre la base `glamtime_test`.
+
+### Preparación
+
+```powershell
+docker compose --profile test up -d --build
+```
+
 ```powershell
 cd tests; npm install; npx playwright install chromium webkit
-npm run test:api                                   # 220 pruebas de API/funcionales + reporte HTML
-npx playwright test --project=e2e-chromium --project=e2e-webkit --project=e2e-ios --project=e2e-android   # 24 E2E + responsivo
-cd ..\k6; node run.cjs                             # 3 escenarios de k6 + reporte HTML de cada uno (servidor de QA en :3100)
 ```
 
-### Cómo ver los reportes después de cada ejecución
-Los reportes se generan solos en cada corrida y se guardan en carpetas que no se suben a Git (`tests/reports/`, `k6/reports/`).
+El proyecto `e2e-edge` necesita además Microsoft Edge instalado. Para las pruebas de rendimiento instala [k6](https://grafana.com/docs/k6/latest/set-up/install-k6/); para el reporte Allure, la [herramienta `allure`](https://allurereport.org/docs/v2/install/) (requiere Java).
 
-**Playwright (API)**: `npm run test:api` deja el reporte en `tests/reports/playwright-api/html/`. Para abrirlo:
+### Ejecución
+
+Desde la carpeta `tests`:
+
+| Comando | Qué ejecuta |
+|---|---|
+| `npm run test:all` | API y E2E en todos los navegadores |
+| `npm run test:api` | Solo API y reglas funcionales |
+| `npx playwright test --project="e2e-*"` | Solo E2E y responsivo |
+| `npm run test:e2e` | E2E solo en Chrome |
+
+Rendimiento, desde la carpeta `k6`:
+
+| Comando | Escenario | Umbral |
+|---|---|---|
+| `npm test` | Los tres escenarios | |
+| `npm run test:booking` | Reserva con 5 usuarios virtuales | p95 < 2 s |
+| `npm run test:availability` | Disponibilidad de un día lleno | p95 < 1 s |
+| `npm run test:race` | Carrera por el último cupo | un solo bloqueo |
+
+### Cobertura
+
+| Nivel | Alcance |
+|---|---|
+| API (`tests/specs/*.api.spec.ts`) | Reglas de negocio, mensajes M-01 a M-18, concurrencia y reloj |
+| E2E (`tests/specs/*.e2e.spec.ts`) | Acceso, reserva completa, aprobación, horario partido y diseño responsivo |
+| Navegadores | Chrome, Edge, Safari de escritorio (WebKit), iPhone 14 y Pixel 7 (emulados) |
+| Manual | Dispositivos reales y sesiones exploratorias |
+
+Internet Explorer 11 está fuera del alcance.
+
+## Reportes
+
+Se generan en cada ejecución y no se suben a Git. Cada corrida reemplaza los resultados anteriores de Playwright y Allure.
+
+### Playwright
+
 ```powershell
-cd tests; npm run report:api
+cd tests; npm run report:all
 ```
-Muestra cada prueba (pasó, falló, omitida), su duración, el filtro por estado o por texto y, si falla, el error con el detalle. El resultado en JSON queda en `tests/reports/playwright-api/results.json`. Las pruebas E2E tienen su propio reporte con `npm run report`.
 
-**Allure (API)**: la misma ejecución de `npm run test:api` también deja los resultados para Allure en `tests/reports/allure-results/`. Para generar y abrir el reporte (requiere la herramienta `allure` instalada):
+| Ejecución | Ver reporte | Carpeta |
+|---|---|---|
+| `npm run test:all` | `npm run report:all` | `tests/reports/playwright-all/` |
+| `npm run test:api` | `npm run report:api` | `tests/reports/playwright-api/` |
+| `npx playwright test` | `npm run report` | `tests/playwright-report/` |
+
+### Allure
+
+Después de `npm run test:all` o `npm run test:api`:
+
 ```powershell
 cd tests; npm run allure
 ```
-Para ver **API y E2E juntos** en un solo reporte (Chromium, iPhone 14 y Pixel 7; cada proyecto aparece como una suite):
+
+Genera `tests/reports/allure-report/` y lo abre en el navegador. Para reabrirlo sin regenerar: `npm run allure:open`.
+
+### k6
+
+Cada escenario deja un HTML con fecha y una copia `<escenario>-latest.html` en `k6/reports/`, con usuarios virtuales, solicitudes por segundo, duración (promedio, p90, p95), errores y umbrales.
+
 ```powershell
-cd tests; npm run test:all; npm run allure
+cd k6; npm run test:open
 ```
-(El HTML de Playwright de esa corrida está en `tests/reports/playwright-all/html`: `npm run report:all`.)
 
-Genera `tests/reports/allure-report/` y lo abre en el navegador con Overview, Categories, Suites, Graphs, Timeline, Behaviors y Packages. Cada ejecución reemplaza los resultados de la anterior; para volver a abrir el último reporte sin regenerarlo usa `npm run allure:open`.
+Mientras un escenario corre, el tablero en vivo está en http://localhost:5665.
 
-**k6 (reporte nativo, "web dashboard")**: `node run.cjs` ejecuta los escenarios y deja un HTML por ejecución con fecha, además de `<escenario>-latest.html` con el último:
+## Estructura del proyecto
+
+```text
+GlamTimeApp/
+├── backend/            API en Express y TypeScript
+│   └── src/            rutas, reglas, motor de disponibilidad, avisos
+├── frontend/           aplicación Angular
+│   └── src/app/pages/  pantallas de acceso, cliente y administración
+├── tests/              pruebas Playwright (specs/ y support/)
+├── k6/                 pruebas de rendimiento
+├── docker/             inicialización de la base de pruebas
+├── Dockerfile          imagen de la API con el frontend compilado
+└── docker-compose.yml  orquestación de los servicios
 ```
-k6/reports/booking-flow-2026-12-15-14-30-00.html     (y booking-flow-latest.html)
-k6/reports/availability-....html
-k6/reports/last-slot-race-....html
-```
-Se abren con doble clic o con `node run.cjs all --open` (los abre al terminar). Cada HTML trae las gráficas de usuarios virtuales, solicitudes por segundo, duración (promedio, p90, p95), errores y la tabla de umbrales aprobados o fallidos, y se puede compartir como un solo archivo.
-- Para un solo escenario: `node run.cjs booking-flow | availability | last-slot-race`.
-- Mientras corre, el tablero en vivo está en http://localhost:5665.
-- Si un umbral falla, el escenario figura como FALLO en el resumen final y el comando termina con error.
-- Si un escenario dura muy pocos segundos, k6 puede omitir el reporte por falta de datos; el ejecutor usa intervalos de muestreo finos para evitarlo.
 
-## Decisiones y supuestos
-- **PostgreSQL 16** (driver `pg`). Las operaciones críticas corren en transacción con `pg_advisory_xact_lock` (serializa entre réplicas) y, dentro de cada proceso, las peticiones `/api` se atienden de a una (misma semántica que el motor síncrono original). Se puede escalar con varias réplicas, con menos concurrencia por réplica. El esquema se crea al arrancar (`CREATE TABLE IF NOT EXISTS`); no hay migraciones versionadas.
-- Zona horaria America/Lima fija (UTC-5). Reloj del servidor inyectable solo con `TEST_MODE`.
-- Sesiones: inactividad 60 s (cliente) / 15 min (admin); el front no hace sondeo en segundo plano para no contar como actividad.
-- Correo: tabla `outbox` (tipo Mailpit) con 3 reintentos. IE11 fuera de alcance.
-- Endpoints `/api/test/*` existen solo con `TEST_MODE=1`: no uses `TEST_MODE` en producción.
+## Documentación
 
-## Cobertura de casos de prueba
-- **API** (`tests/specs/01–05*.api.spec.ts`): reglas RN, mensajes M-01…M-18, concurrencia y reloj; cubre la gran mayoría de TC-001…TC-216.
-- **E2E** (`10-flujos.e2e.spec.ts`): login, reserva completa con contador, aprobación admin, TC-044, TC-081, TC-215.
-- **k6**: reserva con 5 VUs (p95<2 s), disponibilidad de día lleno (<1 s), carrera por el último cupo (un solo bloqueo).
-- **No automatizado (manual)**: TC-212 (dispositivos reales), TC-213/214, sesiones exploratorias.
+| Documento | Contenido |
+|---|---|
+| [Requerimientos](requerimiento_app_reservas_centro_belleza_v1.4.md) | Requerimientos funcionales y no funcionales |
+| [Historias de usuario](historias_de_usuario_app_reservas_centro_belleza_v1.4.md) | Historias y reglas de negocio |
+| [Criterios y casos](fase2_criterios_y_casos_glamtime_v1.4.md) | Criterios de aceptación y casos de prueba ([CSV](casos_de_prueba_glamtime_v1.4.csv)) |
+| [Estrategia RBT](fase3_estrategia_rbt_glamtime_v1.4.md) | Priorización basada en riesgos |
+| [Pruebas exploratorias](fase4_exploratory_sbtm_glamtime_v1.4.md) | Sesiones SBTM |
+| [Plan de construcción](plan_construccion_glamtime_v1.4.md) | Plan de desarrollo |
+
+## Decisiones técnicas
+
+- **Concurrencia:** las operaciones críticas corren en transacción con `pg_advisory_xact_lock`, que serializa entre réplicas. Dentro de cada proceso las peticiones `/api` se atienden de a una.
+- **Esquema:** se crea al arrancar (`CREATE TABLE IF NOT EXISTS`); no hay migraciones versionadas.
+- **Zona horaria:** America/Lima fija (UTC-5).
+- **Sesiones:** expiran por inactividad a los 60 s (cliente) y 15 min (administración).
+- **Disponibilidad:** el cálculo tiene un presupuesto de 1 segundo; el intervalo que lo excede no se ofrece.
+- **Correo:** los envíos pasan por la tabla `outbox`, con 3 reintentos.
+
+## Solución de problemas
+
+| Problema | Solución |
+|---|---|
+| Docker no responde | `docker desktop restart` y espera a que el motor esté listo |
+| Las pruebas no reflejan tus cambios | El contenedor de QA usa una imagen anterior: vuelve a ejecutar `docker compose --profile test up -d --build` |
+| No llegan los correos | Revisa Mailpit (http://localhost:8026) y las variables `SMTP_*` de tu `.env` |
+| `localhost` rechaza el reporte Allure | Usa la dirección que muestra la terminal |
+| Puerto ocupado | Cierra el proceso que usa 3000, 3100, 5433 u 8026 |
+
+## Contribuir
+
+1. Crea una rama desde `main`: `git checkout -b feature/mi-cambio`.
+2. Haz commits pequeños y descriptivos.
+3. Ejecuta `npm run typecheck` en `backend` y `npm run test:all` en `tests`.
+4. Abre un *Pull Request* explicando el cambio y cómo se probó.
+
+## Seguridad
+
+- Nunca subas el archivo `.env` ni claves de API. Si una clave se expone, revócala y genera otra.
+- No uses `TEST_MODE` en producción: habilita los endpoints `/api/test/*`.
+- Cambia `POSTGRES_PASSWORD` y desactiva los datos demo fuera de desarrollo.
+
+## Licencia
+
+Este repositorio aún no define una licencia, por lo que se reservan todos los derechos del autor, [@sergiogodoyp](https://github.com/sergiogodoyp).
