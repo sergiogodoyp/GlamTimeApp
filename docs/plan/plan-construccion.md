@@ -1,6 +1,6 @@
 # Plan de construcción de GlamTime (revisión 2: Angular, Playwright y k6)
 
-**Base:** `requerimiento_app_reservas_centro_belleza_v1.4.md`, `historias_de_usuario_app_reservas_centro_belleza_v1.4.md`, `fase2_criterios_y_casos_glamtime_v1.4.md` (216 casos), `fase3_estrategia_rbt_glamtime_v1.4.md` y `fase4_exploratory_sbtm_glamtime_v1.4.md`.  
+**Base:** `docs/requerimientos/requerimiento-v1.4.md`, `docs/historias/historias-de-usuario-v1.4.md`, `docs/calidad/criterios-y-casos.md` (216 casos), `docs/calidad/estrategia-rbt.md` y `docs/calidad/pruebas-exploratorias.md`.  
 **Fecha:** 9 de diciembre de 2026
 
 **Cambios respecto a la primera versión:** el front pasa de React a **Angular**; las pruebas automatizadas funcionales y de API usan **Playwright**; el rendimiento usa **k6**. Esto obligó a replantear el tema de IE11 (sección 1) y a añadir una estrategia de automatización (sección 4).
@@ -11,7 +11,7 @@ El requerimiento v1.4 no define backend, equipo ni fechas. Lo técnico que no pe
 
 **Conflicto con RNF-02 (IE11):** ni Angular actual ni Playwright soportan IE11. Playwright automatiza Chromium (Chrome y Edge), Firefox y WebKit (motor de Safari). Por eso:
 - Si IE11 es un requisito real, solo podría cubrirse con una versión antigua de Angular y con pruebas **manuales**, lo que contradice el stack que elegiste.
-- Mi recomendación es que el PO confirme en P-21 que IE11 queda fuera, o que se acepte como prueba manual de humo sobre la versión que el requerimiento ya limita a Windows 10 LTSC. Hasta entonces el plan no incluye IE11 en la automatización.
+- Mi recomendación es que el PO confirme en P-21 que IE11 queda fuera, o que se acepte como prueba manual de humo sobre la versión que el requerimiento ya limita a Windows 10 LTSC. **Decisión del 15/12/2026: IE11 queda fuera del alcance** (RNF-02, P-21); el plan no lo incluye ni en la automatización ni en las pruebas manuales.
 
 **Decisiones del PO que bloquean partes del plan:**
 

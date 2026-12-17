@@ -2,8 +2,9 @@
 
 **Versión:** 1.4  
 **Fecha:** 09 de diciembre de 2026  
+**Actualización:** 15 de diciembre de 2026 (decisiones del PO, cambios de alcance, resumen respecto a la v1.0 y evaluación INVEST; ver la sección 0)  
 **Nombre:** GlamTime  
-**Documento base:** `requerimiento_app_reservas_centro_belleza_v1.4.md` (v1.4)  
+**Documento base:** `docs/requerimientos/requerimiento-v1.4.md` (v1.4)  
 **Versión anterior:** 1.3 (09 de diciembre de 2026)  
 **Objetivo:** Backlog trazable de historias de usuario, con criterios de aceptación verificables, para construir el MVP y las mejoras posteriores.
 
@@ -39,6 +40,73 @@
 | S-17 | Formatos de datos y textos exactos de mensajes (Anexo B del requerimiento) | Todas |
 
 **No aplicado:** los mensajes que no revelan si un correo existe (pregunta 11) chocan con el registro en un solo paso y con la sesión iniciada al registrarse (`HU-001 CA-04`); queda como P-26.
+
+### Actualización del 15 de diciembre de 2026
+
+Cambios posteriores a la v1.4 original: decisiones del PO y cambios de alcance. No cambian el número de historias ni sus criterios de aceptación, salvo quitar la marca de supuesto a lo confirmado.
+
+| Ref. | Cambio | Historias / DoD afectados | Casos de prueba asociados |
+| :--- | :--- | :--- | :--- |
+| A-01 | 🔄 Internet Explorer queda fuera del alcance. Navegadores soportados: Chrome, Edge y Safari de escritorio, Safari en iOS y Chrome en Android (`RNF-02`, P-21) | DoD (Compatibilidad) | TC-212 |
+| A-02 | ✅ P-16 confirmado: un intervalo con cupos libres que no completa la duración mínima se muestra gris con el texto "No alcanza la duración mínima" | HU-009 | TC-092 a TC-094 |
+| A-03 | ✅ P-23 confirmado: al aprobar, se bloquea la elección de un especialista que deje inviable otra pendiente, con advertencia y sugerencia | HU-013, HU-025 | TC-151 |
+| A-04 | ✅ P-25 confirmado: el cálculo exacto tiene un límite de 1 segundo; si se excede, el intervalo no se ofrece | HU-009 | TC-099, TC-PERF-02 |
+| A-05 | Los requisitos de rendimiento y la carrera por el último cupo tienen casos de carga propios (k6, 5 usuarios) | HU-009, HU-010, DoD (RNF-01, RNF-03) | TC-PERF-01, TC-PERF-02, TC-PERF-03 |
+
+### Resumen de cambios respecto a la v1.0
+
+Comparación entre el catálogo inicial (v1.0, 08/12/2026) y esta versión. Las cifras salen del conteo de historias, criterios (`CA-xx`) y reglas en cada documento.
+
+| Aspecto | v1.0 | v1.4 |
+| :--- | :--- | :--- |
+| Alcance | 21 historias en 5 épicas | 26 historias en 5 épicas. Nuevas: HU-022, HU-023, HU-024, HU-025 y HU-026 |
+| Criterios de aceptación | 98 criterios | 171 criterios, con plazos, límites y mensajes definidos |
+| Roles | Administrador y cliente, sin distinción de niveles | Administrador con dos niveles: Owner e invitado (HU-022, HU-023, D-11) |
+| Modificación de citas | No existía | Solicitud del cliente y aprobación del administrador (HU-024, HU-025), con el bloqueo de 10 min aplicado al nuevo horario (D-16) |
+| Perfil del cliente | No existía | Edición de nombre, correo y celular (HU-026, D-17) |
+| Cruce de horarios | Por cuenta (D-02) | Por beneficiario: una cuenta puede reservar a la vez para personas distintas (D-02, D-12) |
+| Sesión | Sin regla de inactividad | Cliente 60 s y administrador 15 min (D-13, R-55) |
+| Disponibilidad | Indicadores por intervalo | Asignación factible (RN-18), cálculo exacto con límite de 1 s e intervalos grises con texto (D-09, D-15, P-16, P-25) |
+| Prioridad | HU-003 y HU-017 en `P1` | HU-003 y HU-017 pasan a `P0`; las historias nuevas HU-024, HU-025 y HU-026 son `P1` `[SUPUESTO]` |
+| Reglas y decisiones | 9 reglas de negocio y 4 decisiones (`D-01` a `D-04`) | 21 reglas de negocio y 19 decisiones (`D-01` a `D-19`) |
+| Supuestos | Sin marcar | Marcados con `[SUPUESTO]`, con 14 pendientes abiertos en la sección 6.2 |
+| Calidad transversal | DoD con rendimiento ≤ 3 s (objetivo propuesto) | DoD medible: percentil 95 menor a 2 s con 5 usuarios, error menor al 5 % y navegadores soportados |
+| Dependencias | Hoja de ruta sugerida | Verificación historia por historia (sección 4) y hoja de ruta de 5 entregas (sección 5) |
+
+### Evaluación INVEST de la v1.4 (criterio de QA, sujeta a revisión del equipo)
+
+Escala de 1 (débil) a 5 (fuerte). I = Independiente, N = Negociable, V = Valiosa, E = Estimable, S = Pequeña (*Small*), T = Verificable (*Testable*). Es una propuesta de QA basada en las dependencias de la sección 4 y en el número de criterios de cada historia; no es una decisión del PO.
+
+| HU | I | N | V | E | S | T | Comentario |
+|---|:-:|:-:|:-:|:-:|:-:|:-:|---|
+| HU-001 | 4 | 4 | 5 | 4 | 4 | 5 | Depende de HU-021 y HU-002; 8 criterios, con enlace informativo a HU-003 |
+| HU-002 | 4 | 4 | 5 | 4 | 4 | 5 | Depende de HU-021; sesión de 60 s y 15 min con referencias a HU-009 y HU-010 |
+| HU-003 | 4 | 4 | 4 | 5 | 5 | 5 | Pequeña y autocontenida; enlace de un solo uso |
+| HU-004 | 4 | 4 | 4 | 5 | 5 | 5 | Solo define el estado Inactivo; la validación vive en HU-011 |
+| HU-005 | 3 | 4 | 5 | 4 | 3 | 4 | Depende de HU-006, HU-007 y HU-021; sus cambios afectan reservas activas |
+| HU-006 | 4 | 4 | 4 | 4 | 4 | 5 | Horario semanal en múltiplos de 30 min; marca "Requiere atención" |
+| HU-007 | 3 | 4 | 4 | 4 | 3 | 5 | Depende de HU-006; 7 criterios entre feriados y bloqueos parciales |
+| HU-008 | 4 | 5 | 3 | 5 | 5 | 5 | Catálogo de lectura; depende solo de HU-004 |
+| HU-009 | 2 | 3 | 5 | 3 | 2 | 4 | Depende de 4 historias; el cálculo exacto de la asignación factible (RN-18) es la regla más compleja y sigue siendo grande |
+| HU-010 | 3 | 3 | 5 | 3 | 2 | 4 | 14 criterios de bloqueo, tope y concurrencia; candidata a dividir si el equipo lo requiere |
+| HU-011 | 3 | 3 | 5 | 3 | 3 | 4 | 10 criterios; revalida cupo, anticipación y límite de 5 pendientes |
+| HU-012 | 3 | 4 | 4 | 4 | 4 | 4 | Las acciones de la agenda las habilitan HU-013 a HU-017 y HU-025 |
+| HU-013 | 3 | 3 | 5 | 3 | 3 | 4 | Asignación de especialista con plazo de 30 min y bloqueo de elecciones inviables (P-23) |
+| HU-014 | 3 | 4 | 4 | 5 | 5 | 5 | Rechazo con motivo; depende de HU-011 y HU-012 |
+| HU-015 | 3 | 4 | 4 | 4 | 4 | 4 | 7 criterios, incluye el comportamiento con modificación pendiente |
+| HU-016 | 3 | 4 | 4 | 5 | 5 | 5 | Cancelación por el administrador; depende de HU-013 |
+| HU-017 | 3 | 4 | 4 | 4 | 4 | 5 | Atendida o No asistió; decisión manual del administrador |
+| HU-018 | 3 | 4 | 4 | 4 | 4 | 4 | Barrido de vencimientos; depende del reloj del servidor |
+| HU-019 | 2 | 4 | 4 | 4 | 4 | 5 | Depende de HU-011, HU-024 y HU-025 para mostrar todos los estados |
+| HU-020 | 4 | 4 | 4 | 5 | 5 | 5 | Cancelación sin anticipación mínima; depende solo de HU-011 |
+| HU-021 | 5 | 3 | 4 | 3 | 3 | 4 | Sin dependencias; el catálogo de eventos reúne avisos de varias historias |
+| HU-022 | 4 | 4 | 5 | 5 | 4 | 5 | Registro del establecimiento y creación del Owner |
+| HU-023 | 3 | 4 | 4 | 4 | 3 | 4 | Depende de 4 historias; 8 criterios de invitación y desactivación |
+| HU-024 | 2 | 3 | 4 | 3 | 2 | 4 | Depende de 4 historias; 12 criterios con dos citas retenidas y bloqueo de 10 min |
+| HU-025 | 2 | 3 | 4 | 4 | 3 | 4 | Depende de HU-024 y HU-013; especialista del nuevo horario |
+| HU-026 | 3 | 4 | 3 | 4 | 3 | 4 | Cambio de correo con contraseña y verificación; efecto sobre citas "Yo" |
+
+**Lectura de la evaluación:** las historias con menor puntaje en Independiente y Pequeña son HU-009, HU-010, HU-024 y HU-025, porque dependen de varias historias previas y concentran las reglas más complejas (disponibilidad, bloqueo y modificación). Todas siguen siendo verificables (T de 4 o 5) gracias a sus criterios y casos de prueba, y ninguna depende de una historia posterior en la hoja de ruta.
 
 ---
 
@@ -111,7 +179,7 @@ Toda historia se considera terminada solo si además cumple:
 * **Accesibilidad:** ningún estado se comunica solo con color; se acompaña de texto o ícono.
 * **Rendimiento:** el percentil 95 de las llamadas a APIs responde en menos de 2 segundos con 5 usuarios simultáneos (`RNF-01`, `RNF-03`).
 * **Fiabilidad:** tasa de error menor al 5 % (`RNF-05`).
-* **Compatibilidad:** versiones actuales de Chrome, Edge y Safari de escritorio, Safari en iOS y Chrome en Android `[SUPUESTO]`, e Internet Explorer 11 solo donde mantiene soporte: Windows 10 LTSC y Windows Server LTSC (`RNF-02`, P-21).
+* **Compatibilidad:** versiones actuales de Chrome, Edge y Safari de escritorio, Safari en iOS y Chrome en Android `[SUPUESTO]`; 🔄 Internet Explorer queda fuera del alcance (decisión del 15/12/2026; `RNF-02`, P-21).
 * **Calidad:** pruebas automatizadas de las reglas de disponibilidad, concurrencia y estados.
 
 ---
@@ -245,7 +313,7 @@ Toda historia se considera terminada solo si además cumple:
   * `CA-01` No se pueden seleccionar fechas pasadas, cerradas o bloqueadas. 🆕 `[SUPUESTO]` Tampoco fechas a más de 60 días desde hoy (P-27; mensaje M-15).
   * `CA-02` Los horarios se muestran en intervalos de 30 minutos dentro de los tramos de atención de esa fecha.
   * `CA-03` Solo se pueden elegir intervalos cuya hora de inicio sea **al menos 60 minutos posterior** a la hora actual. La regla se vuelve a evaluar al enviar (`HU-011 CA-03`).
-  * `CA-04` Un intervalo se muestra **Disponible** (verde) si sus cupos libres son ≥ 1 **y** puede completarse la duración mínima del servicio elegido: existe un rango de esa duración que incluye el intervalo y que un único especialista puede atender completo, según una asignación factible (`RN-18`) que respeta los especialistas ya asignados a citas confirmadas y cuenta las citas con "Requiere atención". Un rango de varios intervalos solo es seleccionable si un único especialista puede atenderlo completo. 🆕 Para el verde, "completable" exige además cumplir la anticipación de 60 minutos, no cruzarse con una reserva activa del mismo beneficiario y no superar el tope de 2 horas por cuenta (confirmado por el PO). El cálculo es exacto; `[SUPUESTO]` si no termina en 1 segundo, el intervalo no se ofrece (P-25). `[SUPUESTO]` Si hay cupos libres pero no puede completarse la duración mínima, el intervalo se muestra No disponible (gris) con el texto "No alcanza la duración mínima" (P-16).
+  * `CA-04` Un intervalo se muestra **Disponible** (verde) si sus cupos libres son ≥ 1 **y** puede completarse la duración mínima del servicio elegido: existe un rango de esa duración que incluye el intervalo y que un único especialista puede atender completo, según una asignación factible (`RN-18`) que respeta los especialistas ya asignados a citas confirmadas y cuenta las citas con "Requiere atención". Un rango de varios intervalos solo es seleccionable si un único especialista puede atenderlo completo. 🆕 Para el verde, "completable" exige además cumplir la anticipación de 60 minutos, no cruzarse con una reserva activa del mismo beneficiario y no superar el tope de 2 horas por cuenta (confirmado por el PO). El cálculo es exacto; si no termina en 1 segundo, el intervalo no se ofrece (confirmado por el PO el 15/12/2026, P-25). Si hay cupos libres pero no puede completarse la duración mínima, el intervalo se muestra No disponible (gris) con el texto "No alcanza la duración mínima" (confirmado por el PO el 15/12/2026, P-16).
   * `CA-05` Indicadores (colores propuestos, `S-04`). Cada estado lleva además texto o ícono:
 
     | Estado del intervalo | Color | Condición | Seleccionable |
@@ -254,7 +322,7 @@ Toda historia se considera terminada solo si además cumple:
     | Mi selección | Azul | Bloqueado por mí | Sí (para quitarlo) |
     | Bloqueado temporalmente | Amarillo | Sin cupos y al menos uno es bloqueo temporal | No |
     | Reservado | Rojo | Sin cupos, todos ocupados por reservas activas | No |
-    | No disponible | Gris | Hora pasada, inicio en menos de 60 minutos, sin especialistas, cruce con una reserva activa del mismo beneficiario, o cupos libres sin posibilidad de completar la duración mínima (`[SUPUESTO]`, P-16) | No |
+    | No disponible | Gris | Hora pasada, inicio en menos de 60 minutos, sin especialistas, cruce con una reserva activa del mismo beneficiario, o cupos libres sin posibilidad de completar la duración mínima (confirmado por el PO el 15/12/2026, P-16) | No |
 
   * `CA-06` La vista se actualiza al menos cada 30 segundos y siempre que se intente seleccionar (`S-05`).
   * `CA-07` No se muestran datos de otros clientes.
@@ -390,7 +458,7 @@ Escenario: Anticipación vencida con bloqueo vigente
   * `CA-04` Si ningún especialista está libre en todo el rango, aunque exista una asignación factible (`RN-18`), el sistema indica qué citas conviene reasignar (la acción se realiza en `HU-015`).
   * `CA-05` Al aprobar, el estado cambia a `Confirmada` y se notifica al cliente.
   * `CA-06` Si el cliente canceló o el especialista se ocupó mientras se revisaba, la aprobación se rechaza y se refresca la información.
-  * `CA-07` 🆕 Si el especialista elegido dejaría sin asignación factible a otra solicitud pendiente, el sistema muestra la advertencia (mensaje M-18), sugiere el especialista adecuado e impide esa elección (confirmado por el PO; `[SUPUESTO]` se bloquea, no solo se advierte, P-23). Con exactamente 30 minutos antes del inicio aún se puede aprobar `[SUPUESTO]` (P-30).
+  * `CA-07` 🆕 Si el especialista elegido dejaría sin asignación factible a otra solicitud pendiente, el sistema muestra la advertencia (mensaje M-18), sugiere el especialista adecuado e impide esa elección (confirmado por el PO, incluido que se bloquea y no solo se advierte; confirmado el 15/12/2026, P-23). Con exactamente 30 minutos antes del inicio aún se puede aprobar `[SUPUESTO]` (P-30).
 
 **Escenario de cupos fragmentados:**
 
@@ -695,19 +763,19 @@ Nota: `HU-002` se verifica en el Sprint 1 con cuentas sembradas hasta que exista
 
 ### 6.2. Abiertos
 
-Cada pendiente tiene un supuesto aplicado. Ninguno es una decisión cerrada.
+Cada pendiente tiene un supuesto aplicado. Ninguno es una decisión cerrada, salvo los marcados con ✅ (P-16, P-23 y P-25, confirmados por el PO el 15/12/2026) y el 🔄 de P-21 (Internet Explorer fuera del alcance).
 
 | ID | Pendiente | Supuesto aplicado | Historias |
 | :--- | :--- | :--- | :--- |
-| P-16 | Color verde: el PO respondió "verde" para un intervalo con cupos y sin asignación factible, y también "verde solo si se puede completar". Se aplicó la segunda. ¿Qué muestra un intervalo con cupos libres que no puede completar la duración mínima? | No disponible (gris) con el texto "No alcanza la duración mínima". | HU-009 |
+| P-16 | Color verde: el PO respondió "verde" para un intervalo con cupos y sin asignación factible, y también "verde solo si se puede completar". Se aplicó la segunda. ¿Qué muestra un intervalo con cupos libres que no puede completar la duración mínima? | No disponible (gris) con el texto "No alcanza la duración mínima". ✅ Confirmado por el PO el 15/12/2026: gris con el texto "No alcanza la duración mínima". | HU-009 |
 | P-18 | ¿Cómo entra en `RN-18` una cita con "Requiere atención" cuyo especialista ya no puede atenderla? | Cuenta como cita activa sin especialista fijo. | HU-009, HU-010, HU-011, HU-013 |
 | P-19 | Edición de perfil: prioridad y vigencia del correo anterior hasta verificar el nuevo. | Prioridad `P1`; el correo anterior sigue vigente hasta verificar el nuevo. | HU-026 |
 | P-20 | Tres respuestas del PO a la auditoría de la v1.2 ("Sí, 1 h antes", "Sí, claro" y "ya no realizar más cambios") no se pudieron asociar a una regla sin ambigüedad. | No se aplicó ningún cambio por ellas. | — |
-| P-21 | Sistemas operativos de los usuarios y ventanas de medición de RNF-01, RNF-03 y RNF-05. | IE11 solo en Windows 10 LTSC y Windows Server LTSC; medición en una prueba de carga con 5 usuarios. | DoD |
+| P-21 | Sistemas operativos de los usuarios y ventanas de medición de RNF-01, RNF-03 y RNF-05. | 🔄 Internet Explorer queda fuera del alcance (decisión del 15/12/2026); medición en una prueba de carga con 5 usuarios. | DoD |
 | P-22 | Capacidad en los intervalos donde la modificación se solapa con la propia cita. | La cita cuenta una sola vez en esos intervalos. | HU-024 |
-| P-23 | Aprobar con especialista: el PO dijo "impedir ... con advertencia". ¿Se bloquea o solo se advierte? | Se bloquea la elección, con advertencia y sugerencia. | HU-013, HU-025 |
+| P-23 | Aprobar con especialista: el PO dijo "impedir ... con advertencia". ¿Se bloquea o solo se advierte? | Se bloquea la elección, con advertencia y sugerencia. ✅ Confirmado por el PO el 15/12/2026: se bloquea la elección, con advertencia y sugerencia. | HU-013, HU-025 |
 | P-24 | Sobre-reserva por ausencia o cambio de horario: el PO indicó que no debe darse y que no se considere. | No se define criterio de selección; se marcan todas las citas que quedan sin poder atenderse. | HU-005 |
-| P-25 | Tiempo máximo del cálculo exacto de `RN-18`. | 1 segundo; si se excede, el intervalo no se ofrece. | HU-009 |
+| P-25 | Tiempo máximo del cálculo exacto de `RN-18`. | 1 segundo; si se excede, el intervalo no se ofrece. ✅ Confirmado por el PO el 15/12/2026: 1 segundo es el límite correcto; si se excede, el intervalo no se ofrece. | HU-009 |
 | P-26 | Mensajes que no revelan si un correo existe (propuesta no respondida). | No aplicado: el registro informa que el correo ya está registrado. | HU-001, HU-022, HU-026 |
 | P-27 | Límites de abuso: solicitudes pendientes por cuenta y horizonte de fechas. | 5 pendientes por cuenta y 60 días por adelantado. | HU-009, HU-011 |
 | P-28 | Servicio desactivado o con otra duración mínima: efecto en citas existentes y en modificaciones. | Las existentes siguen; una cita más corta que la nueva mínima puede mantener su duración al modificarse. | HU-004, HU-024 |

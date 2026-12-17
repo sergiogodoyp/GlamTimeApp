@@ -1,44 +1,38 @@
 # Catálogo de Historias de Usuario — App de Reservas para Centro de Belleza y Peluquería
 
-**Versión:** 1.3  
+**Versión:** 1.2  
 **Fecha:** 09 de diciembre de 2026  
 **Nombre:** GlamTime  
-**Documento base:** `requerimiento_app_reservas_centro_belleza_v1.3.md` (v1.3)  
-**Versión anterior:** 1.2 (09 de diciembre de 2026)  
+**Documento base:** `docs/requerimientos/requerimiento-v1.2.md` (v1.2)  
+**Versión anterior:** 1.1 (09 de diciembre de 2026)  
 **Objetivo:** Backlog trazable de historias de usuario, con criterios de aceptación verificables, para construir el MVP y las mejoras posteriores.
 
-> **Cómo leer esta versión.** Los cambios respecto de la v1.2 se marcan con 🔄 (modificado) y 🆕 (nuevo). "Confirmado por el PO" indica una decisión explícita. Un `[SUPUESTO]` indica que la respuesta no precisó el detalle; todos están en la sección 6.
+> **Cómo leer esta versión.** Los cambios respecto de la v1.1 se marcan con 🔄 (modificado) y 🆕 (nuevo). "Confirmado por el PO" indica una decisión explícita. Un `[SUPUESTO]` indica que la respuesta no precisó el detalle; todos están en la sección 6.
 
 ---
 
-## 0. Resumen de cambios de la v1.3
+## 0. Resumen de cambios de la v1.2
 
 | Ref. | Respuesta del PO | Historias afectadas |
 | :--- | :--- | :--- |
-| R-37 | Se respetan los especialistas ya asignados a citas confirmadas y las citas con "Requiere atención" entran al cálculo (`RN-18`) | HU-009, HU-010, HU-011, HU-013, glosario |
-| R-38 | La regla de sesión de 60 s aplica solo al cliente | HU-002 |
-| R-39 | Hoja de ruta reordenada sin dependencias hacia historias posteriores | Secciones 4 y 5, HU-012, HU-020, HU-024 |
-| R-40 | Al modificar una cita se evalúa la disponibilidad de especialistas y que no haya bloqueos de fecha u hora | HU-024, HU-025 |
-| R-41 | Al modificar una cita aplica el bloqueo de 10 min; no hay máximo de modificaciones | HU-024 |
-| R-42 | El color verde exige poder completar la duración mínima del servicio | HU-009, glosario |
-| R-43 | El cliente puede editar su nombre, correo y celular | 🆕 HU-026 |
-| R-44 | Los cambios de perfil se avisan dentro de la app | HU-026, HU-021 |
-| R-45 | El Owner también opera las citas | `ACT-01`, HU-023 |
-| R-46 | Todos los administradores activos, incluido el Owner, reciben el correo de cada nueva solicitud | HU-011, HU-021 |
-| R-47 | El percentil 95 aplica solo a las APIs; navegadores en versiones actuales y con soporte vigente | DoD |
-| R-48 | Confirmados P-03, P-04, P-08, P-11, P-12, P-13, P-14 y P-15 | Sección 6, etiquetas `[SUPUESTO]` |
+| R-21 | La disponibilidad garantiza un especialista en todo el rango | HU-005, HU-009, HU-010, HU-011, HU-013 (`RN-18`) |
+| R-22 | La anticipación de 60 min se evalúa al seleccionar y al enviar | HU-009, HU-010, HU-011 |
+| R-23 | Al modificar una cita Confirmada se conserva la original | HU-024, 🆕 HU-025, HU-019, HU-020, HU-021, ciclo de vida |
+| R-24 | Sin recuperación de contraseña de administradores ni transferencia de propiedad; el Owner asigna el rol de administrador | HU-003, HU-023 |
+| R-25 | Protección del registro del establecimiento: fuera del primer entregable | HU-022 |
+| R-26 | Sesión de 60 s; cuenta como actividad toda llamada a una API del flujo | HU-002 |
+| R-27 | El beneficiario se identifica solo por su nombre | HU-010, HU-011 (`RN-20`) |
+| R-28 | Fórmula de capacidad consolidada, sin reglas nuevas | HU-005, glosario |
+| R-29 | "Requiere atención": decide el administrador, sin plazo | HU-012 |
+| R-30 | Citas pasadas: las marca el administrador manualmente | HU-017 |
+| R-31 | Selección vencida: sin indicador visual | HU-010 |
+| R-32 | Correo sin verificar: no selecciona ni bloquea | HU-001, HU-010 |
+| R-33 | Cada nueva solicitud avisa al administrador por correo y en la app | HU-011, HU-021 |
+| R-34 | Edición de perfil y ARCO: después del MVP | Fuera de alcance |
+| R-35 | Un correo, una cuenta | HU-001, HU-022, HU-023 (`RN-19`) |
+| R-36 | IE (versión LTS) y percentil 95 menor a 2 s | DoD global |
 
-**Correcciones editoriales** (errores de la v1.2, no son decisiones del PO):
-
-| Ref. | Corrección |
-| :--- | :--- |
-| C-01 | Se eliminan las dependencias hacia historias posteriores: el criterio de cancelación con modificación pendiente pasa de HU-020 a HU-024, y HU-012 deja de prometer acciones que aún no existen. |
-| C-02 | La tabla de colores incluye el caso de cupos libres sin posibilidad de completar la duración mínima. |
-| C-03 | `HU-003 CA-05` cita la decisión `D-11` en lugar de "una decisión del PO". |
-| C-04 | Falta una coma en `HU-019 CA-03`. |
-| C-05 | Se quitan las etiquetas `[SUPUESTO]` de los puntos confirmados por el PO. |
-
-Las respuestas del PO a H-04, H-09 y H-14 de la auditoría de la v1.2 no se tradujeron en ninguna regla (ver P-20).
+Además, el PO confirmó P-01, P-02, P-05, P-06 y P-10. P-07 queda superado por R-23.
 
 ---
 
@@ -48,7 +42,7 @@ Las respuestas del PO a H-04, H-09 y H-14 de la auditoría de la v1.2 no se trad
 
 | Código | Actor | Descripción |
 | :--- | :--- | :--- |
-| `ACT-01` | Administrador | Dueña del centro o especialista con permisos de gestión. Puede ser **Owner** (creada al registrar el establecimiento) o **administrador invitado** por el Owner. Ambos tienen los mismos permisos operativos; el Owner también opera las citas (confirmado por el PO). Solo el Owner gestiona administradores. Un correo solo puede tener una cuenta. El Owner no puede transferir la propiedad ni recuperar su contraseña, pero sí asignar el rol de administrador a otras personas. |
+| `ACT-01` | Administrador | Dueña del centro o especialista con permisos de gestión. Puede ser **Owner** (creada al registrar el establecimiento) o **administrador invitado** por el Owner. Ambos tienen los mismos permisos operativos; solo el Owner gestiona administradores. `[SUPUESTO]` 🔄 Un correo solo puede tener una cuenta. El Owner no puede transferir la propiedad ni recuperar su contraseña, pero sí asignar el rol de administrador a otras personas. |
 | `ACT-02` | Cliente | Persona registrada que reserva para sí misma o para un familiar o amigo. |
 
 El **especialista** es un recurso de la agenda y determina la capacidad. Solo inicia sesión si además es administrador.
@@ -67,10 +61,10 @@ El **especialista** es un recurso de la agenda y determina la capacidad. Solo in
 | **Capacidad** | Número de especialistas activos, dentro de su jornada y sin ausencia en un intervalo. |
 | **Bloqueo temporal** | Retención de un cupo durante 10 minutos mientras el cliente completa la solicitud. |
 | **Reserva activa** | Reserva en estado `Pendiente de aprobación` o `Confirmada`. |
-| **Cupos libres** | Capacidad − reservas activas − bloqueos temporales vigentes. Se usa para el color del intervalo; 🔄 el verde exige además poder completar la duración mínima del servicio, y un rango solo es seleccionable si existe una asignación factible (`RN-18`). |
-| **Beneficiario** | Persona que recibirá el servicio: "Yo" (titular de la cuenta) o un tercero. Se identifica solo por su nombre (`RN-20`). |
-| **Asignación factible** | Reparto de especialistas en el que cada reserva activa, bloqueo vigente y solicitud de modificación pendiente queda atendido completo por un único especialista. 🔄 Las citas Confirmadas conservan su especialista y las citas con "Requiere atención" también cuentan. |
-| **Modificación pendiente** | Indicador sobre una cita Confirmada cuyo cliente pidió cambiar el horario y el administrador aún no lo resolvió. |
+| **Cupos libres** | Capacidad − reservas activas − bloqueos temporales vigentes. 🔄 Se usa para el color del intervalo; un rango solo es seleccionable si además existe una asignación factible (`RN-18`). |
+| **Beneficiario** | Persona que recibirá el servicio: "Yo" (titular de la cuenta) o un tercero. 🔄 Se identifica solo por su nombre (`RN-20`). |
+| 🆕 **Asignación factible** | Reparto de especialistas en el que cada reserva activa, bloqueo vigente y solicitud de modificación pendiente queda atendido completo por un único especialista. |
+| 🆕 **Modificación pendiente** | Indicador sobre una cita Confirmada cuyo cliente pidió cambiar el horario y el administrador aún no lo resolvió. |
 | **Duración mínima** | Tiempo mínimo, en múltiplos de 30 minutos, que debe reservarse para un servicio. |
 | **Límite de revisión** | Momento hasta el cual el administrador puede aprobar: 30 minutos antes de la hora de inicio. |
 | **Requiere atención** | Indicador (no estado) sobre una cita activa que un cambio de configuración dejó sin poder atenderse. |
@@ -87,15 +81,12 @@ El **especialista** es un recurso de la agenda y determina la capacidad. Solo in
 | `D-06` | Anticipación | 60 minutos para solicitar; el administrador aprueba hasta 30 minutos antes del inicio. |
 | `D-07` | Origen de las reservas | Solo el cliente, por la app web. Sin reservas presenciales o telefónicas. |
 | `D-08` | Bloqueo vencido | Se puede enviar la solicitud si el cupo sigue libre. |
-| `D-09` | Garantía de especialista | La disponibilidad garantiza un especialista para todo el rango. |
-| `D-10` | Modificar cita Confirmada | Se conserva la original hasta que el administrador apruebe. |
-| `D-11` | Contraseña de administradores | Sin recuperación ni transferencia de propiedad; el Owner asigna el rol de administrador. |
-| `D-12` | Beneficiario | Se identifica solo por su nombre. |
-| `D-13` | Sesión | 60 segundos de inactividad, 🔄 solo para el cliente; cuenta como actividad toda llamada a una API del flujo. |
-| `D-14` | "Requiere atención" | Lo resuelve el administrador, sin plazo. 🔄 La cita entra en el cálculo de disponibilidad. |
-| `D-15` 🆕 | Color verde | Un intervalo es verde solo si puede completarse la duración mínima del servicio. |
-| `D-16` 🆕 | Modificar una cita | Aplica el bloqueo de 10 minutos al nuevo horario; no hay máximo de modificaciones. |
-| `D-17` 🆕 | Perfil del cliente | Puede editar su nombre, su correo y su celular. |
+| `D-09` 🆕 | Garantía de especialista | La disponibilidad garantiza un especialista para todo el rango. |
+| `D-10` 🆕 | Modificar cita Confirmada | Se conserva la original hasta que el administrador apruebe. |
+| `D-11` 🆕 | Contraseña de administradores | Sin recuperación ni transferencia de propiedad; el Owner asigna el rol de administrador. |
+| `D-12` 🆕 | Beneficiario | Se identifica solo por su nombre. |
+| `D-13` 🆕 | Sesión | 60 segundos de inactividad; cuenta como actividad toda llamada a una API del flujo. |
+| `D-14` 🆕 | "Requiere atención" | Lo resuelve el administrador, sin plazo. |
 
 ### 1.5 Definition of Done (DoD) global
 
@@ -107,9 +98,9 @@ Toda historia se considera terminada solo si además cumple:
 * **Trazabilidad:** todo cambio de estado registra quién, cuándo, estado anterior, estado nuevo y motivo si aplica.
 * **UX:** diseño responsive (móvil primero); campos obligatorios señalados; mensajes claros de error, éxito y estado vacío; confirmación en acciones irreversibles.
 * **Accesibilidad:** ningún estado se comunica solo con color; se acompaña de texto o ícono.
-* **Rendimiento:** 🔄 el percentil 95 de las llamadas a APIs responde en menos de 2 segundos con 5 usuarios simultáneos (`RNF-01`, `RNF-03`).
+* **Rendimiento:** el percentil 95 de las peticiones responde en menos de 2 segundos con 5 usuarios simultáneos (`RNF-01`, `RNF-03`).
 * **Fiabilidad:** tasa de error menor al 5 % (`RNF-05`).
-* **Compatibilidad:** 🔄 versiones actuales de Chrome, Edge y Safari, e Internet Explorer 11 solo donde mantiene soporte: Windows 10 LTSC y Windows Server LTSC (`RNF-02`, P-21).
+* **Compatibilidad:** Chrome, Edge, Safari e Internet Explorer en su versión LTS (`RNF-02`, ver P-09).
 * **Calidad:** pruebas automatizadas de las reglas de disponibilidad, concurrencia y estados.
 
 ---
@@ -124,21 +115,20 @@ Toda historia se considera terminada solo si además cumple:
   * `CA-02` Se valida el formato de correo y celular; la contraseña tiene mínimo 8 caracteres. El error se muestra junto al campo.
   * `CA-03` Al registrarse se crean el establecimiento y la cuenta Owner, y se envía el correo de verificación.
   * `CA-04` Se exige aceptar los términos y la política de datos personales (Ley N.º 29733); se registra fecha, hora y versión aceptada.
-  * `CA-05` Si el correo ya está registrado, no se crea nada y se muestra el error. Un correo solo puede tener una cuenta, de cliente o de administrador (`RN-19`).
-  * `CA-06` 🔄 El sistema administra un solo establecimiento: una vez registrado, el registro de establecimiento deja de estar disponible (P-03, confirmado por el PO). La protección de este registro (código de activación o entorno controlado) queda fuera del alcance del primer entregable.
+  * `CA-05` Si el correo ya está registrado, no se crea nada y se muestra el error. 🔄 Un correo solo puede tener una cuenta, de cliente o de administrador (`RN-19`).
+  * `CA-06` `[SUPUESTO]` El sistema administra un solo establecimiento: una vez registrado, el registro de establecimiento deja de estar disponible (P-03). 🔄 La protección de este registro (código de activación o entorno controlado) queda fuera del alcance del primer entregable.
 
 ### HU-023: Gestión de administradores por el Owner
 * **Trazabilidad:** `§2.1`, `§3.5`, `RN-16` | **Prioridad:** `P0`
 * **Historia:** **Como** Owner, **quiero** invitar, activar y desactivar administradores, **para** que otras personas gestionen el centro bajo mi control.
 * **Criterios de aceptación:**
-  * `CA-01` Puedo asignar el rol de administrador a otra persona invitándola por correo; recibe un enlace de un solo uso que vence en 48 horas y le permite crear su contraseña. Un correo que ya tiene una cuenta (de cliente o de administrador) no puede ser invitado (P-03 y P-11, confirmados por el PO).
+  * `CA-01` 🔄 Puedo asignar el rol de administrador a otra persona invitándola por correo; recibe un enlace de un solo uso que vence en 48 horas `[SUPUESTO]` y le permite crear su contraseña. Un correo que ya tiene una cuenta (de cliente o de administrador) no puede ser invitado `[SUPUESTO]` (P-11).
   * `CA-02` Puedo reenviar o revocar una invitación pendiente.
   * `CA-03` Puedo activar y desactivar cuentas de administradores invitados; una cuenta desactivada no inicia sesión y su sesión activa se invalida.
   * `CA-04` No puedo desactivar mi propia cuenta de Owner.
   * `CA-05` Un administrador invitado que intenta gestionar administradores recibe acceso denegado.
   * `CA-06` Existe un listado de administradores con su estado (Invitado, Activo, Desactivado).
-  * `CA-07` No existe transferencia de propiedad ni recuperación de contraseña para el Owner; si pierde el acceso, el sistema no ofrece cómo recuperarlo (riesgo aceptado por el PO).
-  * `CA-08` 🆕 El Owner opera las citas con los mismos permisos que un administrador invitado (confirmado por el PO). Ninguna cuenta de administrador se vincula a un especialista (P-15).
+  * `CA-07` 🆕 No existe transferencia de propiedad ni recuperación de contraseña para el Owner; si pierde el acceso, el sistema no ofrece cómo recuperarlo (riesgo aceptado por el PO).
 
 ### HU-001: Registro de cliente en un solo paso
 * **Trazabilidad:** `§4.1`, `RN-15` | **Prioridad:** `P0`
@@ -149,7 +139,7 @@ Toda historia se considera terminada solo si además cumple:
   * `CA-03` Si el correo ya está registrado, no se crea la cuenta (sea de cliente o de administrador) y se ofrece iniciar sesión o recuperar la contraseña (`HU-003`).
   * `CA-04` Al registrarse correctamente, el cliente queda con la sesión iniciada, accede a su pantalla de inicio y recibe un correo de verificación.
   * `CA-05` El registro público solo crea cuentas con rol Cliente.
-  * `CA-06` El cliente con el correo sin verificar puede consultar servicios y horarios, pero no puede seleccionar ni bloquear intervalos ni reservar; ve un aviso y puede reenviar el correo de verificación.
+  * `CA-06` El cliente con el correo sin verificar puede consultar servicios y horarios, pero 🔄 no puede seleccionar ni bloquear intervalos ni reservar; ve un aviso y puede reenviar el correo de verificación.
   * `CA-07` El enlace de verificación es de un solo uso y vence en 24 horas `[SUPUESTO]`.
   * `CA-08` Se registra el consentimiento: fecha, hora y versión del texto aceptado. La aceptación es obligatoria para completar el registro.
 
@@ -162,9 +152,8 @@ Toda historia se considera terminada solo si además cumple:
   * `CA-03` Tras 5 intentos fallidos consecutivos, el acceso se bloquea 15 minutos.
   * `CA-04` Al cerrar sesión se invalida el token. (La liberación del bloqueo temporal se define en `HU-010 CA-10`.)
   * `CA-05` Un cliente que intenta acceder a una función de administrador recibe acceso denegado.
-  * `CA-06` 🔄 Tras 60 segundos de inactividad **del cliente** se cierra su sesión y se invalida el token (`RNF-04`). Cuenta como actividad toda llamada a una API o servicio que el cliente hace dentro de su flujo, incluido el refresco automático de disponibilidad (`HU-009 CA-06`) mientras permanece en el flujo de reserva (P-12, confirmado por el PO). Se muestra un aviso al volver a la aplicación.
+  * `CA-06` Tras 60 segundos de inactividad se cierra la sesión y se invalida el token (`RNF-04`). 🔄 Cuenta como actividad toda llamada a una API o servicio que el usuario hace dentro de su flujo; `[SUPUESTO]` incluye el refresco automático de disponibilidad (`HU-009 CA-06`) mientras permanece en el flujo de reserva (P-12). Se muestra un aviso al volver a la aplicación.
   * `CA-07` Una cuenta de administrador desactivada no puede iniciar sesión.
-  * `CA-08` 🆕 La regla de 60 segundos solo aplica al cliente. `[SUPUESTO]` La sesión del administrador no se cierra por inactividad de 60 segundos; su duración queda por definir (P-17).
 
 ### HU-003: Recuperación de contraseña
 * **Trazabilidad:** `S-01`, `§4.1` | **Prioridad:** `P0` (antes `P1`)
@@ -174,7 +163,7 @@ Toda historia se considera terminada solo si además cumple:
   * `CA-02` El mensaje en pantalla es el mismo exista o no el correo.
   * `CA-03` Al cambiar la contraseña se cierran las sesiones activas.
   * `CA-04` La nueva contraseña cumple el mínimo de 8 caracteres.
-  * `CA-05` La recuperación de contraseña no está disponible para administradores (ni el Owner ni los invitados) (`D-11`).
+  * `CA-05` 🔄 La recuperación de contraseña no está disponible para administradores (ni el Owner ni los invitados); es una decisión del PO.
 
 ---
 
@@ -184,7 +173,7 @@ Toda historia se considera terminada solo si además cumple:
 * **Trazabilidad:** `§2.1`, `§3.4`, `RN-10` | **Prioridad:** `P0`
 * **Historia:** **Como** administrador, **quiero** crear, editar y desactivar servicios, **para** que los clientes elijan entre opciones actualizadas.
 * **Criterios de aceptación:**
-  * `CA-01` Un servicio tiene nombre (obligatorio y único), descripción (opcional), **duración mínima** (obligatoria, múltiplo de 30 minutos, entre 30 y 120) y estado Activo/Inactivo (P-02, confirmado por el PO).
+  * `CA-01` Un servicio tiene nombre (obligatorio y único), descripción (opcional), **duración mínima** (obligatoria, múltiplo de 30 minutos, entre 30 y 120) y estado Activo/Inactivo. `[SUPUESTO]` (P-02)
   * `CA-02` Los servicios nuevos o editados se reflejan en el catálogo del cliente en su siguiente consulta, sin pasos adicionales.
   * `CA-03` Un servicio inactivo no admite nuevas reservas (se valida en `HU-011`).
   * `CA-04` No se eliminan servicios con reservas asociadas; se desactivan. Las reservas existentes y el historial no cambian (`S-02`).
@@ -209,7 +198,7 @@ Toda historia se considera terminada solo si además cumple:
   * `CA-03` Puedo bloquear un rango de horas de una fecha (bloqueo parcial del día).
   * `CA-04` Una fecha bloqueada aparece deshabilitada para el cliente; las horas bloqueadas no se ofrecen; el backend rechaza cualquier reserva en ellas.
   * `CA-05` Puedo quitar el bloqueo o el horario especial; la fecha vuelve al horario semanal.
-  * `CA-06` Si una fecha tiene a la vez horario especial y bloqueo, rige el último cambio registrado, y el sistema advierte del conflicto antes de guardar (P-10, confirmado por el PO).
+  * `CA-06` Si una fecha tiene a la vez horario especial y bloqueo, rige el último cambio registrado, y el sistema advierte del conflicto antes de guardar. `[SUPUESTO]` (P-10)
   * `CA-07` Si hay reservas activas afectadas, aplica la misma regla de `HU-006 CA-05` (indicador, sin cancelación automática, correo).
 
 ### HU-005: Gestión de especialistas, jornadas y ausencias
@@ -219,9 +208,9 @@ Toda historia se considera terminada solo si además cumple:
   * `CA-01` Puedo crear, editar, activar y desactivar especialistas (nombre obligatorio).
   * `CA-02` Cada especialista tiene su jornada semanal (tramos por día, en múltiplos de 30 minutos). Por defecto equivale al horario del centro (`HU-006`).
   * `CA-03` Puedo registrar la ausencia de un especialista por día completo o rango de horas (permiso, vacaciones, enfermedad).
-  * `CA-04` La capacidad de cada intervalo cuenta solo especialistas activos, dentro de su jornada y sin ausencia. `[SUPUESTO]` Además, el intervalo debe caer dentro del horario efectivo del centro: horario semanal o especial de la fecha, menos las fechas y horas bloqueadas (consolidación de `HU-006` y `HU-007`).
+  * `CA-04` La capacidad de cada intervalo cuenta solo especialistas activos, dentro de su jornada y sin ausencia. 🔄 `[SUPUESTO]` Además, el intervalo debe caer dentro del horario efectivo del centro: horario semanal o especial de la fecha, menos las fechas y horas bloqueadas (consolidación de `HU-006` y `HU-007`).
   * `CA-05` Si la desactivación, la jornada o la ausencia afecta reservas activas o deja un intervalo con más reservas que capacidad, el sistema lista las reservas afectadas antes de confirmar.
-  * `CA-06` Las reservas afectadas no se cancelan automáticamente: quedan con el indicador "Requiere atención" y se notifica por correo al administrador y al cliente. 🔄 Su resolución (reasignar, cancelar o rechazar) se habilita en el Sprint 4 (referencia informativa a `HU-014`, `HU-015` y `HU-016`).
+  * `CA-06` Las reservas afectadas no se cancelan automáticamente: quedan con el indicador "Requiere atención" y se notifica por correo al administrador y al cliente. Su resolución (reasignar, cancelar o rechazar) se hace con `HU-015`, `HU-016` y `HU-014`.
 
 ---
 
@@ -241,17 +230,17 @@ Toda historia se considera terminada solo si además cumple:
 * **Criterios de aceptación:**
   * `CA-01` No se pueden seleccionar fechas pasadas, cerradas o bloqueadas.
   * `CA-02` Los horarios se muestran en intervalos de 30 minutos dentro de los tramos de atención de esa fecha.
-  * `CA-03` Solo se pueden elegir intervalos cuya hora de inicio sea **al menos 60 minutos posterior** a la hora actual. La regla se vuelve a evaluar al enviar (`HU-011 CA-03`).
-  * `CA-04` 🔄 Un intervalo se muestra **Disponible** (verde) si sus cupos libres son ≥ 1 **y** puede completarse la duración mínima del servicio elegido: existe un rango de esa duración que incluye el intervalo y que un único especialista puede atender completo, según una asignación factible (`RN-18`) que respeta los especialistas ya asignados a citas confirmadas y cuenta las citas con "Requiere atención". Un rango de varios intervalos solo es seleccionable si un único especialista puede atenderlo completo. `[SUPUESTO]` Si hay cupos libres pero no puede completarse la duración mínima, el intervalo se muestra No disponible (gris) con el texto "No alcanza la duración mínima" (P-16).
+  * `CA-03` Solo se pueden elegir intervalos cuya hora de inicio sea **al menos 60 minutos posterior** a la hora actual. 🔄 La regla se vuelve a evaluar al enviar (`HU-011 CA-03`).
+  * `CA-04` 🔄 Un intervalo está disponible si sus cupos libres son ≥ 1 **y** existe una asignación factible de especialistas que incluya una reserva de ese intervalo (`RN-18`). Un rango de varios intervalos solo es seleccionable si un único especialista puede atenderlo completo.
   * `CA-05` Indicadores (colores propuestos, `S-04`). Cada estado lleva además texto o ícono:
 
     | Estado del intervalo | Color | Condición | Seleccionable |
     | :--- | :--- | :--- | :---: |
-    | Disponible | Verde | 🔄 Cupos libres ≥ 1 y se puede completar la duración mínima del servicio (asignación factible) | Sí |
+    | Disponible | Verde | Cupos libres ≥ 1 y asignación factible | Sí |
     | Mi selección | Azul | Bloqueado por mí | Sí (para quitarlo) |
     | Bloqueado temporalmente | Amarillo | Sin cupos y al menos uno es bloqueo temporal | No |
     | Reservado | Rojo | Sin cupos, todos ocupados por reservas activas | No |
-    | No disponible | Gris | Hora pasada, inicio en menos de 60 minutos, sin especialistas, cruce con una reserva activa del mismo beneficiario, 🔄 o cupos libres sin posibilidad de completar la duración mínima (`[SUPUESTO]`, P-16) | No |
+    | No disponible | Gris | Hora pasada, inicio en menos de 60 minutos, sin especialistas o cruce con una reserva activa del mismo beneficiario | No |
 
   * `CA-06` La vista se actualiza al menos cada 30 segundos y siempre que se intente seleccionar (`S-05`).
   * `CA-07` No se muestran datos de otros clientes.
@@ -274,24 +263,13 @@ Esquema del escenario: Disponibilidad según ocupación
 ```
 
 ```gherkin
-Escenario: Cupos por intervalo, pero ningún especialista cubre todo el rango
+Escenario: 🆕 Cupos por intervalo, pero ningún especialista cubre todo el rango
   Dado 3 especialistas: Ana trabaja de 09:00 a 13:00, Rosa de 13:00 a 18:00 y Lucía de 09:00 a 18:00
   Y Lucía tiene una cita confirmada de 12:00 a 14:00
-  Y el servicio elegido tiene una duración mínima de 30 minutos
   Cuando un cliente intenta seleccionar los intervalos de 12:00 a 14:00
   Entonces cada intervalo, por separado, sigue "Disponible"
   Pero el sistema no permite seleccionar el rango completo
   Y explica que ningún especialista puede atenderlo entero
-```
-
-```gherkin
-Escenario: 🆕 Cupo libre, pero no se puede completar la duración mínima
-  Dado 1 especialista, Ana, que trabaja de 09:00 a 13:00
-  Y el servicio tiene una duración mínima de 60 minutos
-  Y Ana tiene una cita confirmada de 12:00 a 12:30
-  Cuando un cliente consulta el intervalo de 12:30 a 13:00
-  Entonces el intervalo se muestra "No disponible"
-  Y el texto indica "No alcanza la duración mínima"
 ```
 
 ### HU-010: Selección de intervalos con bloqueo temporal de 10 minutos
@@ -299,19 +277,19 @@ Escenario: 🆕 Cupo libre, pero no se puede completar la duración mínima
 * **Historia:** **Como** cliente, **quiero** que el cupo que selecciono se reserve temporalmente para mí, **para** completar mi solicitud sin que otra persona lo tome.
 * **Criterios de aceptación:**
   * `CA-01` Al seleccionar un intervalo disponible se crea un bloqueo de 1 cupo por 10 minutos y se muestra un contador regresivo.
-  * `CA-02` Puedo añadir intervalos **consecutivos**, hasta 4 (2 horas). Un intervalo no contiguo no se agrega y se explica por qué. Si al agregar un intervalo el rango completo deja de tener un especialista que lo atienda entero (`RN-18`), tampoco se agrega y se explica por qué.
+  * `CA-02` Puedo añadir intervalos **consecutivos**, hasta 4 (2 horas). Un intervalo no contiguo no se agrega y se explica por qué. 🔄 Si al agregar un intervalo el rango completo deja de tener un especialista que lo atienda entero (`RN-18`), tampoco se agrega y se explica por qué.
   * `CA-03` Los intervalos añadidos no reinician el contador, que corre desde la primera selección (`S-06`).
   * `CA-04` El máximo de 2 horas por servicio y día es **acumulado por cuenta**: suma las reservas `Pendiente de aprobación`, `Confirmada` y `Atendida` de esa cuenta para ese servicio y esa fecha, más la selección actual. `[SUPUESTO]` Las citas `No asistió` no suman.
   * `CA-05` No puedo seleccionar intervalos que se superpongan con otra reserva activa **del mismo beneficiario** (identificado solo por su nombre, `RN-20`), de cualquier servicio. Se muestra el detalle de la reserva que genera el cruce. Una cuenta puede tener reservas simultáneas para beneficiarios distintos.
   * `CA-06` Una cuenta solo mantiene un bloqueo a la vez. Cambiar de servicio o fecha, quitar la selección o cancelar el proceso libera el bloqueo anterior.
-  * `CA-07` Al vencer los 10 minutos, el cupo se libera automáticamente, aunque la app esté cerrada, y el cliente recibe **un aviso por correo** para volver a seleccionar. La selección permanece en pantalla, sin ningún indicador visual adicional, y puede enviarse si el cupo sigue libre (`HU-011 CA-05`).
+  * `CA-07` Al vencer los 10 minutos, el cupo se libera automáticamente, aunque la app esté cerrada, y el cliente recibe **un aviso por correo** para volver a seleccionar. 🔄 La selección permanece en pantalla, sin ningún indicador visual adicional, y puede enviarse si el cupo sigue libre (`HU-011 CA-05`).
   * `CA-08` El bloqueo consume solo un cupo: si quedan especialistas libres, otros clientes pueden reservar el mismo horario.
   * `CA-09` Si dos clientes intentan tomar el último cupo a la vez, solo uno lo obtiene; el otro ve "El horario acaba de ocuparse" y la vista se refresca.
   * `CA-10` Al cerrar sesión o al expirar la sesión por inactividad, se libera el bloqueo temporal del cliente.
   * `CA-11` El beneficiario ("Yo" por defecto, u otra persona con nombre) se define antes de elegir los intervalos, para poder validar el cruce al seleccionar. `[SUPUESTO]`
   * `CA-12` La duración seleccionada no puede ser menor que la duración mínima del servicio; se muestra el motivo si falta tiempo.
-  * `CA-13` Un cliente con el correo sin verificar no puede seleccionar ni bloquear intervalos; ve un aviso con la opción de reenviar el correo de verificación.
-  * `CA-14` La anticipación de 60 minutos se evalúa al seleccionar; el bloqueo no extiende ese plazo, porque la regla se vuelve a evaluar al enviar (`HU-011 CA-03`).
+  * `CA-13` 🆕 Un cliente con el correo sin verificar no puede seleccionar ni bloquear intervalos; ve un aviso con la opción de reenviar el correo de verificación.
+  * `CA-14` 🆕 La anticipación de 60 minutos se evalúa al seleccionar; el bloqueo no extiende ese plazo, porque la regla se vuelve a evaluar al enviar (`HU-011 CA-03`).
 
 **Escenario de concurrencia y expiración:**
 
@@ -335,17 +313,17 @@ Escenario: Expiración del bloqueo
 * **Historia:** **Como** cliente, **quiero** revisar y enviar mi solicitud, indicando si es para mí o para otra persona, **para** que el centro la apruebe.
 * **Criterios de aceptación:**
   * `CA-01` Antes de enviar veo un resumen: servicio, fecha, hora de inicio y fin, duración y beneficiario.
-  * `CA-02` El beneficiario es "Yo" por defecto; si es otra persona, su nombre es obligatorio. El beneficiario se identifica solo por su nombre: dos nombres que solo difieren en mayúsculas, tildes o espacios se tratan como la misma persona, y el nombre del titular escrito como tercero equivale a "Yo" (`RN-20`). Limitación aceptada por el PO: dos personas con el mismo nombre se consideran la misma a efectos del cruce.
+  * `CA-02` El beneficiario es "Yo" por defecto; si es otra persona, su nombre es obligatorio. 🔄 El beneficiario se identifica solo por su nombre: dos nombres que solo difieren en mayúsculas, tildes o espacios se tratan como la misma persona, y el nombre del titular escrito como tercero equivale a "Yo" (`RN-20`). Limitación aceptada por el PO: dos personas con el mismo nombre se consideran la misma a efectos del cruce.
   * `CA-03` Al enviar, el sistema revalida en el servidor: correo verificado, servicio activo, inicio al menos 60 minutos posterior a la hora actual, fecha y horario permitidos, asignación factible de especialistas para todo el rango (`RN-18`), cruce del mismo beneficiario, duración mínima del servicio y máximo de 2 horas por cuenta.
-  * `CA-04` Si todo es válido, se crea la reserva con código único no predecible `[SUPUESTO]` en estado `Pendiente de aprobación`; el bloqueo se convierte en reserva sin liberar el cupo en ningún momento, y 🔄 se notifica a todos los administradores activos, incluido el Owner, dentro de la app y por correo (confirmado por el PO).
+  * `CA-04` Si todo es válido, se crea la reserva con código único no predecible `[SUPUESTO]` en estado `Pendiente de aprobación`; el bloqueo se convierte en reserva sin liberar el cupo en ningún momento, y se notifica a los administradores dentro de la app y por correo.
   * `CA-05` Con el bloqueo vencido, la solicitud se acepta si el cupo sigue libre en todos los intervalos y se cumplen las demás validaciones; el sistema vuelve a tomar el cupo de forma atómica. Si el cupo ya no está libre, no se crea la reserva y se indica el motivo.
   * `CA-06` Si alguna otra validación falla, no se crea la reserva y se indica el motivo y cómo continuar.
   * `CA-07` Un doble toque o un reintento por mala conexión no genera reservas duplicadas; el reintento devuelve la misma reserva ya creada.
   * `CA-08` La pantalla de éxito aclara que la cita **aún no está confirmada** y que el centro puede aprobarla hasta 30 minutos antes de la hora de inicio.
-  * `CA-09` Si al enviar ya no se cumple la anticipación de 60 minutos, la solicitud se rechaza aunque el bloqueo siga vigente, con el mensaje "El horario ya no cumple la anticipación mínima de 60 minutos", y se libera el bloqueo.
+  * `CA-09` 🆕 Si al enviar ya no se cumple la anticipación de 60 minutos, la solicitud se rechaza aunque el bloqueo siga vigente, con el mensaje "El horario ya no cumple la anticipación mínima de 60 minutos", y se libera el bloqueo.
 
 ```gherkin
-Escenario: Anticipación vencida con bloqueo vigente
+Escenario: 🆕 Anticipación vencida con bloqueo vigente
   Dado que son las 10:00 y el cliente seleccionó el intervalo de las 11:00
   Y el bloqueo vence a las 10:10
   Cuando el cliente envía la solicitud a las 10:05
@@ -365,8 +343,8 @@ Escenario: Anticipación vencida con bloqueo vigente
   * `CA-02` Existe un listado con filtros por fecha, estado, servicio, especialista e indicador "Requiere atención", y búsqueda por cliente o código.
   * `CA-03` Las solicitudes pendientes se destacan, se ordenan por la cita más próxima y muestran su límite de revisión.
   * `CA-04` El detalle muestra código, cliente, celular, beneficiario, servicio, fecha, rango horario, estado, especialista, indicador "Requiere atención" e historial de cambios.
-  * `CA-05` 🔄 La agenda y el detalle son el punto de acceso a las acciones que habilitan `HU-013` a `HU-017` y `HU-025`, a medida que se entregan. Una cita con "Requiere atención" admite todas esas acciones: el indicador no bloquea ninguna ni tiene plazo, y se quita cuando el conflicto se resuelve.
-  * `CA-06` Las citas con "Modificación pendiente" se destacan y muestran el horario vigente y el solicitado. 🔄 Se verifica en el Sprint 5, cuando existe `HU-024`.
+  * `CA-05` 🆕 Desde la agenda el administrador puede aprobar, rechazar, cancelar, reasignar o registrar la asistencia de una cita con "Requiere atención". El indicador no bloquea ninguna acción ni tiene plazo; se quita cuando el conflicto se resuelve.
+  * `CA-06` 🆕 Las citas con "Modificación pendiente" se destacan y muestran el horario vigente y el solicitado.
 
 ### HU-014: Rechazo de la solicitud con motivo
 * **Trazabilidad:** `§3.1`, `§4.6`, `§5`, `RN-03` | **Prioridad:** `P0`
@@ -428,7 +406,7 @@ Escenario: Hay capacidad por intervalo, pero ningún especialista libre en todo 
   * `CA-03` `Atendida` y `No asistió` son estados finales.
   * `CA-04` Se registra quién y cuándo marcó la asistencia.
   * `CA-05` `Atendida` suma al tope de 2 horas por cuenta (`HU-010 CA-04`); `No asistió` no suma. `[SUPUESTO]`
-  * `CA-06` No hay cierre automático: una cita pasada sigue `Confirmada`, y cuenta para el tope de 2 horas, hasta que el administrador la marca (confirmado por el PO).
+  * `CA-06` 🔄 No hay cierre automático: una cita pasada sigue `Confirmada`, y cuenta para el tope de 2 horas, hasta que el administrador la marca (confirmado por el PO).
 
 ### HU-018: Vencimiento de solicitudes no revisadas
 * **Trazabilidad:** `S-08`, `RN-03`, `RN-04`, `RN-11`, `D-06` | **Prioridad:** `P0`
@@ -449,7 +427,7 @@ Escenario: Hay capacidad por intervalo, pero ningún especialista libre en todo 
 * **Criterios de aceptación:**
   * `CA-01` Veo separadas las reservas próximas y el historial.
   * `CA-02` Cada una muestra código, servicio, beneficiario, fecha, rango horario y estado (incluido `No asistió`).
-  * `CA-03` El detalle muestra el motivo de rechazo o cancelación, el especialista asignado si está confirmada (`S-09`), el aviso "Requiere atención" cuando corresponda y la modificación pendiente con su horario solicitado.
+  * `CA-03` El detalle muestra el motivo de rechazo o cancelación, el especialista asignado si está confirmada (`S-09`) el aviso "Requiere atención" cuando corresponda y la modificación pendiente con su horario solicitado.
   * `CA-04` Solo veo las reservas de mi cuenta.
 
 ### HU-020: Cancelación de cita por el cliente
@@ -461,6 +439,7 @@ Escenario: Hay capacidad por intervalo, pero ningún especialista libre en todo 
   * `CA-03` Se pide confirmación; el motivo es opcional.
   * `CA-04` El estado cambia a `Cancelada`, el cupo se libera de inmediato y el administrador recibe un aviso en la app.
   * `CA-05` Una cita cancelada no se puede reactivar; se debe crear una nueva solicitud.
+  * `CA-06` 🆕 Si la cita tiene una modificación pendiente, al cancelarla se cancela también la modificación y se liberan ambos cupos.
 
 ### HU-024: Solicitud de modificación de una cita por el cliente
 * **Trazabilidad:** `§4.8`, `RN-04`, `RN-05`, `RN-06`, `RN-07`, `RN-09`, `RN-13`, `RN-18`, `D-10` | **Prioridad:** `P1` `[SUPUESTO]`
@@ -469,14 +448,12 @@ Escenario: Hay capacidad por intervalo, pero ningún especialista libre en todo 
   * `CA-01` Puedo solicitar la modificación de reservas `Pendiente de aprobación` o `Confirmada` hasta 2 horas antes de la hora de inicio.
   * `CA-02` Desde las 2 horas previas al inicio, la opción no está disponible y el backend rechaza el intento.
   * `CA-03` `[SUPUESTO]` Solo se modifican la fecha y el horario; el servicio y el beneficiario no cambian (para eso se cancela y se crea otra solicitud).
-  * `CA-04` El nuevo horario debe cumplir todas las reglas de reserva: disponible con asignación factible (`RN-18`), 🔄 con disponibilidad de especialistas y sin bloqueos de fecha u hora, inicio al menos 60 minutos posterior a la hora actual **al seleccionar y al enviar**, horario de atención, cruce del mismo beneficiario, duración mínima y tope de 2 horas por cuenta (sin contar la propia cita).
-  * `CA-05` **Cita Confirmada:** la cita original se conserva, con su horario, su especialista y su cupo, hasta que el administrador apruebe la modificación. La cita queda con el indicador "Modificación pendiente" y el nuevo horario queda retenido como solicitud pendiente.
-  * `CA-06` **Cita Pendiente:** el cambio se aplica de inmediato y la solicitud sigue pendiente con el nuevo horario (P-14, confirmado por el PO).
+  * `CA-04` El nuevo horario debe cumplir todas las reglas de reserva: disponible con asignación factible (`RN-18`), inicio al menos 60 minutos posterior a la hora actual **al seleccionar y al enviar**, horario de atención, cruce del mismo beneficiario, duración mínima y tope de 2 horas por cuenta (sin contar la propia cita).
+  * `CA-05` 🔄 **Cita Confirmada:** la cita original se conserva, con su horario, su especialista y su cupo, hasta que el administrador apruebe la modificación. La cita queda con el indicador "Modificación pendiente" y el nuevo horario queda retenido como solicitud pendiente.
+  * `CA-06` 🔄 **Cita Pendiente:** `[SUPUESTO]` el cambio se aplica de inmediato y la solicitud sigue pendiente con el nuevo horario (P-14).
   * `CA-07` Mientras hay una modificación pendiente, la cita ocupa el cupo del horario original y el del nuevo.
   * `CA-08` `[SUPUESTO]` Solo puede haber una modificación pendiente por cita; el cliente puede retirarla antes de que el administrador la resuelva, y la cita original sigue vigente.
-  * `CA-09` Se notifica a todos los administradores activos dentro de la app y por correo, y el cambio queda en el historial con el horario anterior y el solicitado.
-  * `CA-10` 🆕 Al elegir el nuevo horario se aplica el bloqueo temporal de 10 minutos (`HU-010`); si vence, la solicitud puede enviarse mientras el cupo siga libre. No hay un máximo de modificaciones por cita (confirmado por el PO).
-  * `CA-11` 🆕 Si cancelo una cita que tiene una modificación pendiente (`HU-020`), se cancela también la modificación y se liberan ambos cupos.
+  * `CA-09` Se notifica a los administradores dentro de la app y por correo, y el cambio queda en el historial con el horario anterior y el solicitado.
 
 ```gherkin
 Escenario: Modificación de cita Confirmada que no se aprueba
@@ -488,28 +465,16 @@ Escenario: Modificación de cita Confirmada que no se aprueba
   Y el cliente recibe la notificación con el motivo
 ```
 
-### HU-025: Aprobación o rechazo de modificaciones de cita por el administrador
+### HU-025: 🆕 Aprobación o rechazo de modificaciones de cita por el administrador
 * **Trazabilidad:** `§3.1`, `§4.8`, `RN-11`, `RN-13`, `RN-18`, `D-01`, `D-10` | **Prioridad:** `P1` `[SUPUESTO]`
 * **Historia:** **Como** administrador, **quiero** aprobar o rechazar una solicitud de modificación eligiendo el especialista del nuevo horario, **para** que la cita pase al nuevo horario solo cuando pueda atenderse.
 * **Criterios de aceptación:**
   * `CA-01` Veo las modificaciones pendientes destacadas, con el horario vigente y el solicitado.
-  * `CA-02` Al aprobar debo elegir un especialista libre en todo el nuevo rango (mismas reglas que `HU-013 CA-03`). 🔄 Antes de aprobar se vuelve a evaluar la disponibilidad de especialistas y que no haya bloqueos de fecha u hora; si ya no se cumple, la aprobación se rechaza y se refresca la información. La cita pasa al nuevo horario, sigue `Confirmada`, se libera el cupo original y se notifica al cliente.
+  * `CA-02` Al aprobar debo elegir un especialista libre en todo el nuevo rango (mismas reglas que `HU-013 CA-03`). La cita pasa al nuevo horario, sigue `Confirmada`, se libera el cupo original y se notifica al cliente.
   * `CA-03` Al rechazar el motivo es obligatorio. La cita original sigue `Confirmada`, se libera el cupo del nuevo horario y se notifica al cliente con el motivo.
-  * `CA-04` El plazo de revisión vence 30 minutos antes del nuevo inicio o al llegar la hora de inicio de la cita original, lo que ocurra primero. Vencido, el sistema rechaza la modificación con el motivo "No fue revisada a tiempo" y la cita original sigue `Confirmada` (P-13, confirmado por el PO).
+  * `CA-04` `[SUPUESTO]` El plazo de revisión vence 30 minutos antes del nuevo inicio o al llegar la hora de inicio de la cita original, lo que ocurra primero. Vencido, el sistema rechaza la modificación con el motivo "No fue revisada a tiempo" y la cita original sigue `Confirmada` (P-13).
   * `CA-05` Si el cliente canceló la cita o retiró la modificación mientras se revisaba, la aprobación se rechaza y se refresca la información.
   * `CA-06` La aprobación o el rechazo quedan en el historial con quién, cuándo, horario anterior y horario nuevo.
-
-### HU-026: 🆕 Edición del perfil del cliente
-* **Trazabilidad:** `§2.2`, `§4.9`, `RN-15`, `RN-19`, `RN-21`, `D-17` | **Prioridad:** `P1` `[SUPUESTO]` (P-19)
-* **Historia:** **Como** cliente, **quiero** modificar mi nombre, mi correo y mi celular, **para** mantener mis datos al día sin crear otra cuenta.
-* **Criterios de aceptación:**
-  * `CA-01` Puedo editar mi nombre completo, mi correo y mi celular desde mi perfil; los tres siguen siendo obligatorios.
-  * `CA-02` Se aplican las mismas validaciones de formato que en el registro (`HU-001 CA-02`); el error se muestra junto al campo.
-  * `CA-03` Si el correo nuevo ya pertenece a otra cuenta, de cliente o de administrador, no se guarda y se muestra el error (`RN-19`).
-  * `CA-04` `[SUPUESTO]` Al cambiar el correo se envía un enlace de verificación al correo nuevo; el correo anterior sigue vigente para iniciar sesión hasta que se verifique el nuevo (P-19).
-  * `CA-05` Cada cambio de perfil se notifica dentro de la app (confirmado por el PO) y queda en el historial con quién, cuándo, el dato cambiado y su valor anterior y nuevo.
-  * `CA-06` `[SUPUESTO]` Las citas existentes conservan los nombres de beneficiario con los que se crearon; `RN-20` se evalúa con el nombre vigente al validar reservas nuevas (P-19).
-  * `CA-07` Solo puedo editar mi propio perfil. Los derechos ARCO y el consentimiento del beneficiario siguen fuera del primer entregable.
 
 ### HU-021: Infraestructura de notificaciones en la app y por correo
 * **Trazabilidad:** `§4.6`, `D-04`, `RNF-06` | **Prioridad:** `P0`
@@ -518,13 +483,13 @@ Escenario: Modificación de cita Confirmada que no se aprueba
   * `CA-01` La plataforma envía avisos dentro de la app y por correo según el catálogo de eventos de esta historia. Cada historia dispara sus propios eventos.
   * `CA-02` El aviso incluye código, servicio, fecha, hora, estado y motivo cuando corresponda.
   * `CA-03` La app muestra el número de avisos no leídos y permite marcarlos como leídos.
-  * `CA-04` 🔄 Todos los administradores activos, incluido el Owner, reciben un aviso en la app por cada nueva solicitud, solicitud de modificación y cancelación (`S-10`). Por cada nueva solicitud y solicitud de modificación reciben además un correo.
+  * `CA-04` 🔄 El administrador recibe un aviso en la app por cada nueva solicitud, solicitud de modificación y cancelación (`S-10`). Por cada nueva solicitud y solicitud de modificación recibe además un correo.
   * `CA-05` Si el correo falla, el cambio de estado no se revierte; el envío se reintenta 3 veces `[SUPUESTO]` y se registra el error.
   * `CA-06` Se respeta el catálogo de eventos:
 
     | Evento | Destinatario | Canal | Historia que lo dispara |
     | :--- | :--- | :--- | :--- |
-    | Verificación de correo | Cliente / Owner | Correo | HU-001, HU-022, 🔄 HU-026 |
+    | Verificación de correo | Cliente / Owner | Correo | HU-001, HU-022 |
     | Recuperación de contraseña | Cliente | Correo | HU-003 |
     | Invitación de administrador | Administrador invitado | Correo | HU-023 |
     | Bloqueo temporal vencido | Cliente | Correo | HU-010 |
@@ -538,7 +503,6 @@ Escenario: Modificación de cita Confirmada que no se aprueba
     | Modificación aprobada o rechazada (por el administrador o por el sistema) | Cliente | App y correo | HU-025 |
     | "Requiere atención" | Administrador y cliente afectado | Correo | HU-005, HU-006, HU-007 |
     | Cambio de horario o bloqueo que afecta reservas | Cliente afectado | Correo | HU-006, HU-007 |
-    | 🆕 Cambio de perfil | Cliente | App | HU-026 |
 
 ---
 
@@ -581,67 +545,36 @@ Escenario: Modificación de cita Confirmada que no se aprueba
 | `RN-12` | Solo el cliente crea reservas | HU-011 |
 | `RN-13` | Modificación hasta 2 h antes | HU-024, HU-025 |
 | `RN-14` | Precedencia de la configuración | HU-006, HU-007 |
-| `RN-15` | Datos personales y verificación | HU-001, HU-022, 🔄 HU-026 |
+| `RN-15` | Datos personales y verificación | HU-001, HU-022 |
 | `RN-16` | Roles de administración | HU-002, HU-022, HU-023 |
 | `RN-17` | Indicador "Requiere atención" | HU-005, HU-006, HU-007, HU-012, HU-015 |
 | `RN-18` | Garantía de especialista en todo el rango | HU-005, HU-009, HU-010, HU-011, HU-013, HU-024, HU-025 |
-| `RN-19` | Una cuenta por correo | HU-001, HU-022, HU-023, 🔄 HU-026 |
-| `RN-20` | Identidad del beneficiario por nombre | HU-010, HU-011, 🔄 HU-026 |
-| `RN-21` 🆕 | Edición del perfil del cliente | HU-026 |
+| `RN-19` | Una cuenta por correo | HU-001, HU-022, HU-023 |
+| `RN-20` | Identidad del beneficiario por nombre | HU-010, HU-011 |
 
 ---
 
 ## 4. Verificación de dependencias de la hoja de ruta
 
-Cada historia depende solo de historias que aparecen antes en la hoja de ruta (sección 5). La verificación se hizo contra el orden de las historias, una por una.
+Cada historia depende solo de historias de sprints anteriores o del mismo sprint en el orden indicado.
 
 | Historia | Depende de | ¿Cumple? |
 | :--- | :--- | :---: |
-| HU-021 | — | Sí |
-| HU-002 | HU-021 | Sí |
-| HU-022 | HU-021, HU-002 | Sí |
-| HU-001 | HU-021, HU-002 | Sí |
-| HU-003 | HU-021, HU-001 | Sí |
-| HU-023 | HU-021, HU-002, HU-001, HU-022 | Sí |
-| HU-004 | HU-002 | Sí |
-| HU-006 | HU-002, HU-021 | Sí |
-| HU-007 | HU-006, HU-021 | Sí |
-| HU-005 | HU-006, HU-007, HU-021 | Sí |
+| HU-001, HU-022, HU-023, HU-003 | HU-021 (envío de correos), HU-002 | Sí |
+| HU-004, HU-006, HU-007 | HU-002, HU-021 | Sí |
+| HU-005 | HU-006 (horario por defecto), HU-021 | Sí |
 | HU-008 | HU-004 | Sí |
 | HU-009 | HU-004, HU-005, HU-006, HU-007 | Sí |
-| HU-010 | HU-001, HU-009 | Sí |
+| HU-010 | HU-001 (correo verificado), HU-009 | Sí |
 | HU-011 | HU-010, HU-021 | Sí |
-| HU-012 | HU-011 | Sí |
-| HU-014 | HU-011, HU-012 | Sí |
-| HU-013 | HU-011, HU-012 | Sí |
-| HU-015 | HU-013 | Sí |
-| HU-016 | HU-013 | Sí |
-| HU-017 | HU-013 | Sí |
+| HU-012, HU-014, HU-013 | HU-011 | Sí |
+| HU-015, HU-016, HU-017 | HU-013 (necesitan citas confirmadas) | Sí |
 | HU-018 | HU-011, HU-021 | Sí |
-| HU-020 | HU-011 | Sí |
-| HU-024 | HU-010, HU-011, HU-013, HU-020 | Sí |
+| HU-019, HU-020 | HU-011 | Sí |
+| HU-024 | HU-011, HU-013, HU-020 | Sí |
 | HU-025 | HU-024, HU-013 | Sí |
-| HU-019 | HU-011, HU-024, HU-025 | Sí |
-| HU-026 | HU-001, HU-011, HU-021 | Sí |
 
-**Referencias informativas hacia historias posteriores** (no son dependencias: la historia se construye y se prueba sin ellas):
-
-| Historia | Referencia | Por qué no es una dependencia |
-| :--- | :--- | :--- |
-| HU-001 `CA-03` | Ofrece el enlace de recuperación de `HU-003` | Es un enlace; la cuenta se crea sin él. |
-| HU-002 `CA-04` | Liberación del bloqueo definida en `HU-010 CA-10` | La historia posterior implementa su parte. |
-| HU-002 `CA-06` | Cuenta el refresco de disponibilidad de `HU-009 CA-06` | La regla de sesión se prueba con llamadas de cualquier servicio. |
-| HU-004 `CA-03` | La validación de servicio inactivo se hace en `HU-011` | Aquí solo se define el estado Inactivo. |
-| HU-005 `CA-06` | Resolución en `HU-014`, `HU-015`, `HU-016` | Aquí solo se marca el indicador y se avisa. |
-| HU-006 `CA-05`, HU-007 `CA-07` | El indicador "Requiere atención" se muestra en `HU-012` | Aquí solo se marca el indicador y se avisa. |
-| HU-009 `CA-03`, HU-010 `CA-07` | Revalidación al enviar en `HU-011` | Cada historia valida su momento. |
-| HU-010 `CA-04` | El estado `Atendida` lo produce `HU-017` | Se verifica en el Sprint 3 con datos sembrados. |
-| HU-012 `CA-06` | La marca "Modificación pendiente" la produce `HU-024` | Se verifica en el Sprint 5. |
-| HU-012 `CA-05` | Las acciones las habilitan `HU-013` a `HU-017` y `HU-025` | La agenda las ofrece a medida que se entregan. |
-| HU-013 `CA-04` | La reasignación se hace en `HU-015` | Aquí solo se indica qué citas conviene mover. |
-| HU-021 `CA-06` | El catálogo nombra historias que disparan eventos | Cada una dispara los suyos. |
-
-Nota: `HU-002` se verifica en el Sprint 1 con cuentas sembradas hasta que existan `HU-022` y `HU-001`.
+Nota: la parte `Atendida` del tope de 2 horas (`HU-010 CA-04`) se verifica en el Sprint 3 con datos sembrados, porque el estado se produce recién con `HU-017` (Sprint 4).
 
 ---
 
@@ -649,11 +582,11 @@ Nota: `HU-002` se verifica en el Sprint 1 con cuentas sembradas hasta que exista
 
 | Entrega | Historias (en orden) | Resultado |
 | :--- | :--- | :--- |
-| **Sprint 1** | HU-021, HU-002, HU-022, HU-001, HU-003, HU-023 | Notificaciones base, acceso, registro del establecimiento y de clientes, recuperación de contraseña e invitación de administradores. |
+| **Sprint 1** | HU-021, HU-022, HU-002, HU-023, HU-001, HU-003 | Notificaciones base, registro del establecimiento, acceso de administradores y clientes, recuperación de contraseña. |
 | **Sprint 2** | HU-004, HU-006, HU-007, HU-005 | Servicios, horarios, fechas especiales, especialistas y capacidad. |
 | **Sprint 3** | HU-008, HU-009, HU-010, HU-011 | El cliente puede solicitar una cita sin sobreventa. |
 | **Sprint 4** | HU-012, HU-014, HU-013, HU-015, HU-016, HU-017, HU-018 | El centro gestiona las solicitudes y registra la asistencia. |
-| **Sprint 5** | HU-020, HU-024, HU-025, HU-019, HU-026 | Cancelación, modificación, seguimiento y perfil (HU-024, HU-025 y HU-026 son `P1`). **Cierre del MVP.** |
+| **Sprint 5** | HU-019, HU-020, HU-024, HU-025 | Seguimiento, cancelación y modificación (HU-024 y HU-025 son `P1`). **Cierre del MVP.** |
 
 ---
 
@@ -665,18 +598,9 @@ Nota: `HU-002` se verifica en el Sprint 1 con cuentas sembradas hasta que exista
 | :--- | :--- | :--- |
 | P-01 | Cruce entre beneficiarios con tope de 2 h por cuenta | Confirmado |
 | P-02 | Duración mínima configurable por servicio (múltiplo de 30, entre 30 y 120) | Confirmado |
-| P-03 | Un solo centro; invitación de administrador válida 48 h | Confirmado |
-| P-04 | "Hasta 30 min antes" es el límite exacto de aprobación | Confirmado |
 | P-05 | "Requiere atención" sigue ocupando cupo; sin plazo | Confirmado |
 | P-06 | "No asistió" lo marca el administrador, sin cierre automático | Confirmado |
-| P-08 | El celular no es único | Confirmado |
-| P-09 | Navegadores: versiones actuales y con soporte vigente; el percentil 95 aplica solo a las APIs | Confirmado (ver P-21) |
 | P-10 | Precedencia: rige el último cambio registrado | Confirmado |
-| P-11 | El rol de administrador se asigna solo por invitación a un correo sin cuenta | Confirmado |
-| P-12 | El refresco automático de disponibilidad cuenta como actividad | Confirmado |
-| P-13 | Plazo de revisión de una modificación: 30 min antes del nuevo inicio o al llegar la hora de inicio de la cita original, lo que ocurra primero | Confirmado |
-| P-14 | Una cita Pendiente que se modifica se actualiza de inmediato | Confirmado |
-| P-15 | La cuenta de un administrador no se vincula a un especialista | Confirmado |
 | P-07 | Modificación de cita Confirmada | Superado por R-23: se conserva la original |
 
 ### 6.2. Abiertos
@@ -685,19 +609,22 @@ Cada pendiente tiene un supuesto aplicado. Ninguno es una decisión cerrada.
 
 | ID | Pendiente | Supuesto aplicado | Historias |
 | :--- | :--- | :--- | :--- |
-| P-16 | Color verde: el PO respondió "verde" para un intervalo con cupos y sin asignación factible, y también "verde solo si se puede completar". Se aplicó la segunda. ¿Qué muestra un intervalo con cupos libres que no puede completar la duración mínima? | No disponible (gris) con el texto "No alcanza la duración mínima". | HU-009 |
-| P-17 | Duración e inactividad de la sesión del administrador (los 60 segundos aplican solo al cliente). | La sesión del administrador no se cierra por inactividad de 60 segundos; la duración queda por definir. | HU-002 |
-| P-18 | ¿Cómo entra en `RN-18` una cita con "Requiere atención" cuyo especialista ya no puede atenderla? | Cuenta como cita activa sin especialista fijo. | HU-009, HU-010, HU-011, HU-013 |
-| P-19 | Edición de perfil: prioridad, verificación del correo nuevo y efecto del cambio de nombre en citas existentes y en `RN-20`. | Prioridad `P1`; el correo nuevo se verifica y el anterior sigue vigente hasta entonces; las citas existentes conservan sus beneficiarios. | HU-026 |
-| P-20 | Tres respuestas del PO a la auditoría de la v1.2 ("Sí, 1 h antes", "Sí, claro" y "ya no realizar más cambios") no se pudieron asociar a una regla sin ambigüedad. | No se aplicó ningún cambio por ellas. | — |
-| P-21 | Sistemas operativos de los usuarios y ventanas de medición de RNF-01, RNF-03 y RNF-05. | IE11 solo en Windows 10 LTSC y Windows Server LTSC; medición en una prueba de carga con 5 usuarios. | DoD |
+| P-03 | ¿Un solo centro o varios? ¿Cuánto dura una invitación? | Un solo centro; invitación válida 48 h. | HU-022, HU-023 |
+| P-04 | ¿"Hasta 30 min antes" es el límite exacto de aprobación? | Sí. | HU-013, HU-018 |
+| P-08 | Unicidad del celular y texto legal. | El celular no es único. | HU-001, HU-022 |
+| P-09 | "Internet Explorer en su versión LTS": IE no tiene una versión con ese nombre; ¿IE11 en Windows LTSC o modo Internet Explorer de Edge? Las ventanas de medición de los RNF no están definidas. | Se registra el valor tal como se indicó. | DoD |
+| P-11 | "Asignar el rol de administrador a otro usuario": ¿solo por invitación a un correo sin cuenta, o también a un cliente existente? Con "un correo, una cuenta", convertirlo le quitaría el rol de cliente. | Solo por invitación a un correo sin cuenta. | HU-023 |
+| P-12 | ¿El refresco automático de disponibilidad cuenta como actividad? | Sí, mientras el usuario permanece en el flujo de reserva. | HU-002 |
+| P-13 | Plazo de revisión de una modificación. | 30 min antes del nuevo inicio o al llegar la hora de inicio de la cita original, lo que ocurra primero. | HU-025 |
+| P-14 | ¿Una cita Pendiente que se modifica se actualiza de inmediato? | Sí, sigue pendiente con el nuevo horario. | HU-024 |
+| P-15 | ¿La cuenta de un administrador se vincula a un especialista? | No. | HU-023 |
 
 ### 6.3. Fuera del alcance del primer entregable
 
 | Tema | Riesgo conocido |
 | :--- | :--- |
 | Protección del registro del establecimiento (R-25) | Quien acceda primero al sistema recién desplegado puede registrarse como Owner. |
-| 🔄 Derechos ARCO y consentimiento del beneficiario (R-34) | Pendiente de cumplimiento de la Ley N.º 29733 para esos casos. La edición de perfil sí entra (`HU-026`). |
+| Edición de perfil, derechos ARCO y consentimiento del beneficiario (R-34) | Pendiente de cumplimiento de la Ley N.º 29733 para esos casos. |
 | Recuperación de contraseña de administradores y transferencia de propiedad (R-24) | Si el Owner pierde su contraseña, no existe forma de recuperar su acceso. |
 
 ### 6.4. Riesgos aceptados por el PO

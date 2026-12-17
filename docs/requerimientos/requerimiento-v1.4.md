@@ -5,7 +5,6 @@
 **Versión:** 1.4\
 **Fecha:** 9 de diciembre de 2026\
 **Nombre:** GlamTime\
-**Versión anterior:** 1.3 (9 de diciembre de 2026)
 
 > **Cómo leer esta versión.** Los cambios respecto de la v1.3 se marcan con 🔄 (modificado) y 🆕 (nuevo). "Confirmado por el PO" indica una decisión explícita. Un `[SUPUESTO]` indica que el PO no respondió o no precisó el detalle; todos están en la sección 10 y ninguno es una decisión cerrada.
 
@@ -421,7 +420,7 @@ El intervalo 12:30 a 13:00 tiene un cupo libre, pero ningún rango de 60 minutos
 | ID | Requerimiento | Valor indicado por el PO |
 |---|---|---|
 | RNF-01 | Concurrencia | 5 usuarios simultáneos. |
-| RNF-02 | Navegadores soportados | Versiones actuales de Chrome, Edge y Safari de escritorio, y de Safari en iOS y Chrome en Android `[SUPUESTO]`. Internet Explorer solo en las versiones que mantienen soporte: IE11 en Windows 10 LTSC y Windows Server LTSC (el IE11 de escritorio se retiró el 15 de junio de 2022 en Windows 10 de canal semestral y Windows 11 no lo incluye). `[SUPUESTO]` En otros sistemas se usa el modo Internet Explorer de Edge (P-21). |
+| RNF-02 | Navegadores soportados | 🔄 Versiones actuales de Chrome, Edge y Safari de escritorio, y de Safari en iOS y Chrome en Android `[SUPUESTO]`. **Internet Explorer queda fuera del alcance** (decisión del 15/12/2026: Microsoft retiró IE11 en 2022 y Angular no lo soporta; ver P-21). |
 | RNF-03 | Tiempo de respuesta de las APIs | El percentil 95 de las llamadas a APIs responde en menos de 2 segundos. Aplica solo a las APIs (confirmado por el PO). |
 | RNF-04 | Sesión inactiva | 🔄 Cliente: 60 segundos de inactividad; cuenta como actividad toda llamada a una API o servicio dentro de su flujo, incluido el refresco automático de disponibilidad (P-12, confirmado por el PO). Al vencer, el formulario conserva sus datos y se muestra un solo aviso al volver. Administrador: 15 minutos de inactividad (confirmado por el PO). |
 | RNF-05 | Tasa de error | Menor a 5 %. |
@@ -480,15 +479,15 @@ Se redactó un supuesto y no debe asumirse como decisión cerrada.
 
 | ID | Pendiente | Supuesto aplicado |
 |---|---|---|
-| P-16 | Color verde: el PO respondió "verde" para un intervalo con cupos y sin asignación factible, y también "verde solo si se puede completar". Se aplicó la segunda. ¿Qué muestra un intervalo con cupos libres que no puede completar la duración mínima? | No disponible (gris) con el texto "No alcanza la duración mínima". |
+| P-16 | Color verde: el PO respondió "verde" para un intervalo con cupos y sin asignación factible, y también "verde solo si se puede completar". Se aplicó la segunda. ¿Qué muestra un intervalo con cupos libres que no puede completar la duración mínima? | No disponible (gris) con el texto "No alcanza la duración mínima". ✅ Confirmado por el PO el 15/12/2026: gris con el texto "No alcanza la duración mínima". |
 | P-18 | ¿Cómo entra en `RN-18` una cita con "Requiere atención" cuyo especialista ya no puede atenderla? | Cuenta como cita activa sin especialista fijo. |
 | P-19 | Edición de perfil: prioridad y vigencia del correo anterior hasta verificar el nuevo. | Prioridad `P1`; el correo anterior sigue vigente hasta verificar el nuevo. |
 | P-20 | Tres respuestas del PO a la auditoría de la v1.2 ("Sí, 1 h antes", "Sí, claro" y "ya no realizar más cambios") no se pudieron asociar a una regla sin ambigüedad. | No se aplicó ningún cambio por ellas. |
-| P-21 | Sistemas operativos de los usuarios y ventanas de medición de RNF-01, RNF-03 y RNF-05. | IE11 solo en Windows 10 LTSC y Windows Server LTSC; medición en una prueba de carga con 5 usuarios. |
+| P-21 | Sistemas operativos de los usuarios y ventanas de medición de RNF-01, RNF-03 y RNF-05. | 🔄 Internet Explorer queda fuera del alcance (decisión del 15/12/2026); medición en una prueba de carga con 5 usuarios. |
 | P-22 | Capacidad en los intervalos donde la modificación se solapa con la propia cita. | La cita cuenta una sola vez en esos intervalos. |
-| P-23 | Aprobar con especialista: el PO dijo "impedir ... con advertencia". ¿Se bloquea o solo se advierte? | Se bloquea la elección, con advertencia y sugerencia. |
+| P-23 | Aprobar con especialista: el PO dijo "impedir ... con advertencia". ¿Se bloquea o solo se advierte? | Se bloquea la elección, con advertencia y sugerencia. ✅ Confirmado por el PO el 15/12/2026: se bloquea la elección, con advertencia y sugerencia. |
 | P-24 | Sobre-reserva por ausencia o cambio de horario: el PO indicó que no debe darse y que no se considere. | No se define criterio de selección; se marcan todas las citas que quedan sin poder atenderse. |
-| P-25 | Tiempo máximo del cálculo exacto de `RN-18`. | 1 segundo; si se excede, el intervalo no se ofrece. |
+| P-25 | Tiempo máximo del cálculo exacto de `RN-18`. | 1 segundo; si se excede, el intervalo no se ofrece. ✅ Confirmado por el PO el 15/12/2026: 1 segundo es el límite correcto; si se excede, el intervalo no se ofrece. |
 | P-26 | Mensajes que no revelan si un correo existe (propuesta no respondida). | No aplicado: el registro informa que el correo ya está registrado. |
 | P-27 | Límites de abuso: solicitudes pendientes por cuenta y horizonte de fechas. | 5 pendientes por cuenta y 60 días por adelantado. |
 | P-28 | Servicio desactivado o con otra duración mínima: efecto en citas existentes y en modificaciones. | Las existentes siguen; una cita más corta que la nueva mínima puede mantener su duración al modificarse. |

@@ -3,7 +3,7 @@
 **Versión:** 1.0  
 **Fecha:** 08 de diciembre de 2026  
 **Nombre:** GlamTime
-**Documento base:** `requerimiento_app_reservas_centro_belleza.md` (v1.0)  
+**Documento base:** `docs/requerimientos/requerimiento-v1.0.md` (v1.0)  
 **Objetivo:** Backlog trazable de historias de usuario, con criterios de aceptación verificables, para construir el MVP y las mejoras posteriores.
 
 ---

@@ -1,20 +1,23 @@
 # Fase 2: criterios de aceptación y casos de prueba funcionales
 
 **Proyecto:** GlamTime  
-**Base:** `historias_de_usuario_app_reservas_centro_belleza_v1.4.md` y `requerimiento_app_reservas_centro_belleza_v1.4.md`  
-**Fecha:** 9 de diciembre de 2026
+**Base:** `docs/historias/historias-de-usuario-v1.4.md` y `docs/requerimientos/requerimiento-v1.4.md`  
+**Fecha:** 9 de diciembre de 2026  
+**Actualización:** 15 de diciembre de 2026 (decisiones del PO, Internet Explorer fuera del alcance y casos de rendimiento TC-PERF-01 a TC-PERF-03)
 
 ## 1. Resumen y supuestos
 
-- **Alcance:** las 26 historias (HU-001 a HU-026) más 5 casos transversales (DoD y requerimientos no funcionales). **216 casos de prueba**: 98 positivos, 72 negativos y 46 de valores límite.
+- **Alcance:** las 26 historias (HU-001 a HU-026) más 5 casos transversales (DoD y requerimientos no funcionales) y 3 casos de rendimiento con k6 (TC-PERF-01 a TC-PERF-03). **219 casos de prueba**: 99 positivos, 73 negativos y 47 de valores límite.
 - **Fecha de referencia de los casos:** martes 15/12/2026. Horario del centro de lunes a sábado de 09:00 a 19:00 y domingo cerrado `[SUPUESTO]`.
 - **Datos de prueba:** Owner Marta Salazar Díaz (`marta.salazar@glamtime.pe`); administrador invitado Rosa Quispe (`rosa.quispe@glamtime.pe`); clientes Ana Pérez Ruiz (`ana.perez@dominio.com`, 987654321) y Luis Mendoza (`luis.mendoza@dominio.com`); especialistas Ana, Rosa y Lucía; servicios Corte (mínimo 30), Tinte y Manicure (mínimo 60) y Peinado (mínimo 90). Las contraseñas son valores de prueba.
-- **Supuestos aplicados** (todos vienen de la sección de pendientes de la v1.4; ninguno es decisión cerrada):
+- **Decisiones confirmadas por el PO el 15/12/2026** (ya no son supuestos):
+  - Cálculo de disponibilidad con tiempo máximo de 1 s; si se excede, el intervalo no se ofrece (P-25).
+  - Gris con "No alcanza la duración mínima" cuando hay cupos pero no se completa la mínima (P-16).
+  - Aprobar con especialista: la elección se bloquea, con advertencia y sugerencia (P-23).
+  - Internet Explorer queda fuera del alcance; los navegadores soportados son Chrome, Edge, Safari de escritorio, Safari iOS y Chrome Android (RNF-02, P-21).
+- **Supuestos aplicados** (vienen de la sección de pendientes de la v1.4; ninguno es decisión cerrada):
   - Formatos y textos exactos de mensajes del Anexo B (P-29).
   - Límites de 5 solicitudes pendientes y 60 días (P-27).
-  - Cálculo de disponibilidad con tiempo máximo de 1 s (P-25).
-  - Gris con "No alcanza la duración mínima" cuando hay cupos pero no se completa la mínima (P-16).
-  - Aprobar con especialista: la elección se bloquea (P-23).
   - Capacidad una sola vez en intervalos solapados de una modificación (P-22).
   - Cancelar o registrar asistencia cancela la modificación pendiente (P-30).
   - Los casos que dependen de un supuesto lo indican en sus datos o en su resultado.
@@ -293,6 +296,27 @@ Característica: Seguimiento, modificación y perfil
     Dado la cita RES-0099 de Luis
     Cuando Ana consulta RES-0099
     Entonces recibe acceso denegado
+
+Característica: Rendimiento y concurrencia (prueba de carga con k6)
+  Contexto: Servidor de QA con datos semilla; 5 usuarios virtuales con cuentas verificadas
+
+  Escenario: RNF-01 y RNF-03 – Flujo completo de reserva con 5 usuarios
+    Dado 5 usuarios que inician sesión, consultan servicios y disponibilidad, bloquean un horario, envían la solicitud y abren Mis reservas
+    Cuando cada usuario repite el flujo 4 veces
+    Entonces el percentil 95 de las llamadas es menor a 2 s
+    Y la tasa de error es menor a 5 %
+
+  Escenario: HU-009 P-25 – Disponibilidad de un día lleno
+    Dado el 16/12/2026 con reservas confirmadas en todo el horario de los 3 especialistas
+    Cuando 5 usuarios consultan la disponibilidad durante 20 s
+    Entonces el percentil 95 de la consulta es menor a 1 s
+    Y la tasa de error es menor a 5 %
+
+  Escenario: HU-010 CA-09 – Cinco usuarios disputan el último cupo
+    Dado 5 clientes verificados y un único cupo libre a las 10:00 del 16/12/2026
+    Cuando los 5 intentan bloquearlo al mismo tiempo
+    Entonces solo queda un bloqueo vigente
+    Y todas las respuestas son 201 o 409, sin errores del servidor
 ```
 
 ## 3. Matriz de casos de prueba funcionales
@@ -510,11 +534,14 @@ Característica: Seguimiento, modificación y perfil
 | TC-209 | HU-026 / CA-06 | Actualizar las citas "Yo" al cambiar el nombre | Positivo | Flujo E2E | Ana tiene citas "Yo" y una para Luisa Ramos | 1. Cambiar el nombre. 2. Ver las citas. 3. Reservar de nuevo para "Yo" en un horario cruzado. | Nombre: Ana Pérez Ruiz de López | Las citas "Yo" muestran el nombre nuevo; la de Luisa no cambia; el cruce de "Yo" sigue rechazándose (M-13). |
 | TC-210 | HU-026 / CA-07 | No editar el perfil de otra cuenta | Negativo | EP | Sesión de Ana | 1. Enviar el cambio de perfil con el ID de Luis. | PUT /clientes/{id de Luis} | Responde 403. |
 | TC-211 | HU-026 / CA-03 | Solo una cuenta verifica el mismo correo nuevo | Negativo | Flujo E2E | Ana y Luis piden el mismo correo nuevo | 1. Ambas abren el enlace casi a la vez. | nuevo@dominio.com | Solo una verifica; la otra se rechaza. |
-| TC-212 | DoD / RNF-02 | Flujo de reserva en navegadores soportados | Positivo | Flujo E2E | Cliente verificado | 1. Reservar un Corte en Chrome, Edge, Safari de escritorio, Safari iOS, Chrome Android e IE11 sobre Windows 10 LTSC. | 6 navegadores | El flujo completo funciona igual en los seis. |
+| TC-212 | DoD / RNF-02 | Flujo de reserva en navegadores soportados | Positivo | Flujo E2E | Cliente verificado | 1. Reservar un Corte en Chrome, Edge, Safari de escritorio, Safari iOS y Chrome Android. | 5 navegadores | El flujo completo funciona igual en los cinco. |
 | TC-213 | DoD / RNF-01, RNF-03 | Percentil 95 menor a 2 s con 5 usuarios | Límite | BVA | 5 usuarios simultáneos reservando | 1. Ejecutar la prueba de carga de 10 min `[SUPUESTO]`. | 5 usuarios; p95 < 2 s | El percentil 95 de las llamadas a APIs es menor a 2 s. |
 | TC-214 | DoD / RNF-05 | Tasa de error menor a 5 % | Límite | BVA | Prueba de carga de 10 min | 1. Medir la tasa de error. | Error < 5 % | La tasa de error es menor a 5 %. |
 | TC-215 | DoD / Accesibilidad | Ningún estado se comunica solo con color | Positivo | EP | Pantalla de horarios | 1. Revisar los 5 estados con escala de grises. | Verde, azul, amarillo, rojo, gris | Cada estado lleva texto o ícono. |
 | TC-216 | DoD / Trazabilidad | Registrar cada cambio de estado | Positivo | EP | Solicitud aprobada | 1. Abrir el historial. | Pendiente → Confirmada | Guarda quién, cuándo, estado anterior y nuevo, y motivo si aplica. |
+| TC-PERF-01 | DoD / RNF-01, RNF-03 | Flujo completo de reserva con 5 usuarios: p95 menor a 2 s y errores menores a 5 % | Positivo | Prueba de carga (k6) | Servidor de QA con datos semilla; 5 cuentas de clientes verificadas | 1. Ejecutar k6 booking-flow (login, servicios, disponibilidad, bloqueo, solicitud, mis reservas). 2. Revisar umbrales en el reporte nativo de k6. | 5 usuarios virtuales, 4 iteraciones cada uno | p95 de las llamadas menor a 2 s; tasa de error menor a 5 %; más del 95 % de las verificaciones correctas. |
+| TC-PERF-02 | HU-009 / P-25 | Consultar la disponibilidad de un día lleno en menos de 1 s | Límite | Prueba de carga (k6) | Día 16/12/2026 con reservas confirmadas en todo el horario de los 3 especialistas | 1. Ejecutar k6 availability. 2. Revisar el percentil 95 de la consulta de disponibilidad. | 5 usuarios virtuales durante 20 s | p95 de la consulta de disponibilidad menor a 1 s; tasa de error menor a 5 %. |
+| TC-PERF-03 | HU-010 / CA-09 | Cinco usuarios disputan el último cupo: solo un bloqueo tiene éxito | Negativo | Concurrencia (k6) | 5 cuentas verificadas; Ana y Rosa ocupadas a las 10:00 del 16/12/2026, queda libre solo Lucía (un único cupo) | 1. Ejecutar k6 last-slot-race. 2. Revisar que solo quede un bloqueo vigente y que las respuestas sean 201 o 409. | 5 usuarios virtuales, 1 iteración cada uno, mismo horario (10:00 del 16/12/2026) | Exactamente un bloqueo vigente; las respuestas son 201 o 409 y no hay errores del servidor (verificaciones al 100 %). |
 
 ## 4. Cobertura por historia
 
@@ -531,8 +558,8 @@ Característica: Seguimiento, modificación y perfil
 | HU-007 | 7 |
 | HU-005 | 7 |
 | HU-008 | 3 |
-| HU-009 | 18 |
-| HU-010 | 22 |
+| HU-009 | 19 |
+| HU-010 | 23 |
 | HU-011 | 13 |
 | HU-012 | 6 |
 | HU-014 | 3 |
@@ -546,9 +573,17 @@ Característica: Seguimiento, modificación y perfil
 | HU-025 | 7 |
 | HU-019 | 3 |
 | HU-026 | 11 |
-| Transversales (DoD y RNF) | 5 |
-| **Total** | **216** |
+| Transversales (DoD y RNF) | 6 |
+| **Total** | **219** |
 
 ## 5. Exportación
 
-El mismo contenido está en `casos_de_prueba_glamtime_v1.4.csv`, delimitado por comas y con codificación UTF-8 con BOM, listo para importar en Jira Xray o TestRail.
+El mismo contenido está en `docs/calidad/casos-de-prueba.csv`, delimitado por comas y con codificación UTF-8 con BOM, listo para importar en Jira Xray o TestRail.
+
+## 6. Automatización y reportes
+
+- **API y E2E:** Playwright con reporte Allure (`tests/`, `npm run test:all` y `npm run allure`). Los E2E corren en Chrome, Edge, Safari de escritorio (WebKit), iPhone 14 y Pixel 7; TC-212 recorre el flujo de reserva completo en los cinco y TC-084 se verifica por API y por pantalla.
+- **Evidencia:** cada resultado de Allure lleva la etiqueta de prioridad (P1 a P4). Los casos P1 y los que fallan adjuntan `request-response.json` con las llamadas de la API.
+- **Rendimiento:** k6 (`k6/`, `node run.cjs all`) con su reporte HTML nativo en `k6/reports/`. TC-PERF-01 corresponde al escenario `booking-flow`, TC-PERF-02 a `availability` y TC-PERF-03 a `last-slot-race`.
+- **TC-213 y TC-214:** describen una prueba de carga de 10 min `[SUPUESTO]`. Los escenarios k6 actuales son más cortos (`booking-flow`: 4 iteraciones por usuario con un máximo de 60 s; `availability`: 20 s; `last-slot-race`: 1 iteración), de modo que la prueba de 10 min sigue pendiente.
+- **Pruebas sin ID en el catálogo:** `RESP-01` (diseño responsivo) y `TC-E2E-01` a `TC-E2E-03` existen en Playwright pero no son filas del catálogo.

@@ -259,6 +259,7 @@ GlamTimeApp/
 │   └── src/app/pages/  pantallas de acceso, cliente y administración
 ├── tests/              pruebas Playwright (specs/ y support/)
 ├── k6/                 pruebas de rendimiento
+├── docs/               requerimientos, historias, calidad y plan
 ├── docker/             inicialización de la base de pruebas
 ├── Dockerfile          imagen de la API con el frontend compilado
 └── docker-compose.yml  orquestación de los servicios
@@ -268,12 +269,13 @@ GlamTimeApp/
 
 | Documento | Contenido |
 |---|---|
-| [Requerimientos](requerimiento_app_reservas_centro_belleza_v1.4.md) | Requerimientos funcionales y no funcionales |
-| [Historias de usuario](historias_de_usuario_app_reservas_centro_belleza_v1.4.md) | Historias y reglas de negocio |
-| [Criterios y casos](fase2_criterios_y_casos_glamtime_v1.4.md) | Criterios de aceptación y casos de prueba ([CSV](casos_de_prueba_glamtime_v1.4.csv)) |
-| [Estrategia RBT](fase3_estrategia_rbt_glamtime_v1.4.md) | Priorización basada en riesgos |
-| [Pruebas exploratorias](fase4_exploratory_sbtm_glamtime_v1.4.md) | Sesiones SBTM |
-| [Plan de construcción](plan_construccion_glamtime_v1.4.md) | Plan de desarrollo |
+| [Índice y versiones](docs/README.md) | Todas las versiones de requerimientos e historias |
+| [Requerimientos](docs/requerimientos/requerimiento-v1.4.md) | Requerimientos funcionales y no funcionales |
+| [Historias de usuario](docs/historias/historias-de-usuario-v1.4.md) | Historias y reglas de negocio |
+| [Criterios y casos](docs/calidad/criterios-y-casos.md) | Criterios de aceptación y casos de prueba ([CSV](docs/calidad/casos-de-prueba.csv)) |
+| [Estrategia RBT](docs/calidad/estrategia-rbt.md) | Priorización basada en riesgos |
+| [Pruebas exploratorias](docs/calidad/pruebas-exploratorias.md) | Sesiones SBTM |
+| [Plan de construcción](docs/plan/plan-construccion.md) | Plan de desarrollo |
 
 ## Decisiones técnicas
 

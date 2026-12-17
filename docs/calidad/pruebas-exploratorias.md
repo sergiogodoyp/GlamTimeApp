@@ -2,7 +2,8 @@
 
 **Proyecto:** GlamTime  
 **Base:** módulos P1 y P2 de la Fase 3, más los edge cases de la Fase 1  
-**Fecha:** 9 de diciembre de 2026
+**Fecha:** 9 de diciembre de 2026  
+**Actualización:** 15 de diciembre de 2026 (decisiones del PO P-16, P-23 y P-25 confirmadas, Internet Explorer fuera del alcance y casos TC-PERF-01 a TC-PERF-03)
 
 **Datos de referencia:** martes 15/12/2026; horario 09:00–19:00; especialistas Ana, Rosa y Lucía; clientes Ana Pérez Ruiz (`ana.perez@dominio.com`) y Luis Mendoza (`luis.mendoza@dominio.com`); Owner Marta Salazar (`marta.salazar@glamtime.pe`). Los nombres de pantallas y botones son provisionales hasta ver la app.
 
@@ -46,7 +47,7 @@
 | HYP-13 | 03 | D - Datos | Creo que si el nombre del tercero lleva código, podría ejecutarse en la agenda del administrador. | Beneficiario `<script>alert(1)</script>` y `O'Connor Peña`. | El script se ejecuta, o el apóstrofe rompe el envío. |
 | HYP-14 | 04 | T - Tiempo | Creo que si apruebo a los 30:00 exactos y 29:59 el sistema podría decidir distinto. | Solicitud para 15:00; aprobar a las 14:30:00 y a las 14:30:01. | Se aprueba a las 14:30:01 o se rechaza a las 14:30:00. |
 | HYP-15 | 04 | O - Operación | Creo que si Marta y Rosa aprueban solicitudes cruzadas con Ana, el especialista se podría asignar dos veces. | Dos pendientes 10:00–11:00 y 10:30–11:30; ambas aprueban con Ana en el mismo segundo. | Ambas quedan Confirmadas con Ana. |
-| HYP-16 | 04 | F - Función | Creo que si apruebo A con Rosa, B podría quedar sin especialista y no avisar. | Ana 09:00–13:00, Rosa 09:00–18:00, A 12:00–13:00 y B 12:30–13:30; aprobar A con Rosa. | No aparece "Esta elección deja sin especialista a otra solicitud pendiente. Se sugiere: Ana." |
+| HYP-16 | 04 | F - Función | Creo que si apruebo A con Rosa, B podría quedar sin especialista y no avisar. | Ana 09:00–13:00, Rosa 09:00–18:00, A 12:00–13:00 y B 12:30–13:30; aprobar A con Rosa. | No aparece "Esta elección deja sin especialista a otra solicitud pendiente. Se sugiere: Ana.", o el sistema deja confirmar esa elección (P-23: debe bloquearse). |
 | HYP-17 | 04 | S - Estructura | Creo que si el cliente cancela mientras el administrador revisa, la aprobación podría confirmar una cita cancelada. | Ana cancela la cita mientras Marta abre el detalle y luego aprueba. | La cita queda Confirmada. |
 | HYP-18 | 05 | F - Función | Creo que si muevo 15:00–16:00 a 15:30–16:30, la cita podría contarse dos veces y bloquearse a sí misma. | Con 1 especialista, solicitar 15:30–16:30. | Se rechaza por falta de cupo. |
 | HYP-19 | 05 | O - Operación | Creo que si cancelo la cita con modificación pendiente, un cupo podría quedar retenido. | Cita con modificación 15:00 → 17:00; cancelar y mirar 17:00. | El cupo de 17:00 sigue ocupado. |
@@ -56,7 +57,7 @@
 | HYP-23 | 06 | F - Función | Creo que si pido el cambio de rol en el registro público, podría crear un administrador. | Enviar el registro con `role=ADMIN`. | La cuenta se crea con rol de administrador. |
 | HYP-24 | 06 | T - Tiempo | Creo que si dejo la pantalla de horarios abierta sin interactuar, el refresco podría mantener viva la sesión indefinidamente o no. | Dejar la pantalla de horarios 5 min y luego operar. | Sesión cerrada con el refresco activo, o abierta tras 61 s sin llamadas. |
 | HYP-25 | 06 | O - Operación | Creo que si reutilizo el enlace de recuperación después de usarlo, podría volver a funcionar. | Usar el enlace y abrirlo de nuevo. | El enlace cambia la contraseña por segunda vez. |
-| HYP-26 | 06 | P - Plataforma | Creo que con zoom al 200 % o en Safari de iPhone el calendario podría ocultar botones o comunicar estados solo con color. | Zoom 200 % en Chrome y Safari iOS; revisar en escala de grises. | Botón fuera de pantalla o estados sin texto ni ícono. |
+| HYP-26 | 06 | P - Plataforma | Creo que con zoom al 200 % o en Safari de iPhone el calendario podría ocultar botones o comunicar estados solo con color. | Zoom 200 % en Chrome, Edge, Safari de escritorio, Safari iOS y Chrome Android; revisar en escala de grises. Internet Explorer no se prueba (fuera del alcance). | Botón fuera de pantalla o estados sin texto ni ícono. |
 
 ## 3. Hoja de sesión SBTM (plantilla)
 
@@ -86,11 +87,23 @@
 
 | Hipótesis | Edge case o hallazgo de la Fase 1 | Casos formales relacionados (Fase 2) |
 |---|---|---|
-| HYP-01 a HYP-04 | Cupos fragmentados, cálculo exacto en 1 s (P-25) | HU-009 CA-04, CA-06 |
-| HYP-05 a HYP-09 | Carrera por el último cupo, bloqueo de 10 min, cruce por nombre | HU-010 CA-04, CA-05, CA-07, CA-09 |
+| HYP-01 a HYP-04 | Cupos fragmentados, cálculo exacto en 1 s (P-25 y P-16 confirmados el 15/12/2026) | HU-009 CA-04, CA-06; TC-092, TC-099, TC-PERF-02 |
+| HYP-05 a HYP-09 | Carrera por el último cupo, bloqueo de 10 min, cruce por nombre | HU-010 CA-04, CA-05, CA-07, CA-09; TC-PERF-03 |
 | HYP-10 a HYP-13 | Doble envío, anticipación, límite de 5 pendientes | HU-011 CA-07, CA-09, CA-10 |
-| HYP-14 a HYP-17 | Plazo de 30 min, aprobaciones simultáneas (P-23) | HU-013 CA-01, CA-06, CA-07 |
+| HYP-14 a HYP-17 | Plazo de 30 min, aprobaciones simultáneas (P-23 confirmada el 15/12/2026) | HU-013 CA-01, CA-06, CA-07; TC-151 |
 | HYP-18 a HYP-21 | Solape con la propia cita (P-22), cancelación con modificación (P-30) | HU-024 CA-04, CA-11, CA-12 |
-| HYP-22 a HYP-26 | Sesión, enlaces de un solo uso, seguridad y plataforma | HU-001 CA-05; HU-002 CA-06; HU-003 CA-01; DoD |
+| HYP-22 a HYP-26 | Sesión, enlaces de un solo uso, seguridad y plataforma | HU-001 CA-05; HU-002 CA-06; HU-003 CA-01; DoD; TC-212 |
 
 Los hallazgos que salgan de estas sesiones se registran como `FIND-xx`. Los que sean bugs confirmados pasan a casos formales nuevos para la regresión de la Fase 5.
+
+## 5. Qué cubre ya la automatización y dónde enfocar las sesiones
+
+Las sesiones exploratorias no repiten lo que las pruebas automatizadas ya comprueban; se concentran en lo que una prueba escrita no ve bien.
+
+| Ya automatizado | Fuente | Dónde se centra la sesión exploratoria |
+|---|---|---|
+| Reglas de disponibilidad, bloqueo, envío, aprobación y modificación por API | Playwright + Allure (`tests/`) | Combinaciones no previstas, dos pestañas y dos personas actuando casi a la vez (charters 01 a 05) |
+| Flujo de reserva en Chrome, Edge, Safari de escritorio, iPhone 14 y Pixel 7 (TC-212) y diseño responsivo (RESP-01) | Playwright + Allure | Dispositivos reales, zoom al 200 %, teclado y lectura de estados sin color (HYP-26) |
+| Rendimiento con 5 usuarios y carrera por el último cupo (TC-PERF-01 a TC-PERF-03) | k6 con reporte HTML nativo (`k6/reports/`) | Comportamiento visible para la persona cuando el sistema responde lento o rechaza (HYP-04, HYP-09) |
+
+Los hallazgos de las sesiones se adjuntan al reporte de la Fase 5 con su `FIND-xx`; Internet Explorer 11 queda fuera del alcance (decisión del 15/12/2026).
