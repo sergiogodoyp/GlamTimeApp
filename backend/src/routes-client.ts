@@ -5,7 +5,7 @@ import {
 } from './core';
 import { q, tx, hist } from './db';
 import { randomToken, requireAuth, requireClient, hashPassword, verifyPassword } from './auth';
-import { HOLD_MS, centerDay, computeAvailability, todayLima } from './engine';
+import { HOLD_MS, centerDay, centerDays, computeAvailability, todayLima } from './engine';
 import { BASE_URL, bookingInfo, notifyApp, sendMail, toAdmins, toClient } from './notify';
 import { syncAttention, validateSelection } from './rules';
 import { bookingView, newCode } from './views';
@@ -21,13 +21,9 @@ router.get('/services', requireAuth, async (_req, res) => {
 // ---------- Fechas (HU-009 CA-01) ----------
 router.get('/availability/dates', requireAuth, async (_req, res) => {
   const today = todayLima();
-  const days = [];
-  for (let i = 0; i <= 60; i++) {
-    const date = addDays(today, i);
-    const d = await centerDay(date);
-    days.push({ date, state: d.state }); // open | closed | blocked
-  }
-  res.json({ today, days });
+  const dates = Array.from({ length: 61 }, (_, i) => addDays(today, i));
+  const info = await centerDays(dates); // una sola consulta para los 61 días
+  res.json({ today, days: dates.map((date, i) => ({ date, state: info[i].state })) }); // open | closed | blocked
 });
 
 /** Resuelve el beneficiario: "Yo" por defecto; el nombre del titular escrito como tercero equivale a "Yo" (RN-20). */
@@ -65,11 +61,10 @@ router.get('/availability', requireAuth, requireClient, async (req, res) => {
     exclude = b.id; keep = b.end_min - b.start_min;
     ben = { isSelf: !!b.is_self, name: b.beneficiary_name, norm: b.beneficiary_norm };
   } else ben = resolveBeneficiary(u, req.query.beneficiary ? String(req.query.beneficiary) : undefined);
-  const day = await centerDay(date);
-  const r = date < today || (date > today && false) ? { intervals: [], timedOut: false } : await computeAvailability({
+  const r = date < today ? { intervals: [], timedOut: false, dayState: (await centerDay(date)).state } : await computeAvailability({
     userId: u.id, serviceId, date, beneficiaryNorm: ben.norm, minDuration: svc.min_duration, excludeBookingId: exclude, keepDuration: keep,
   });
-  res.json({ date, serviceId, minDuration: svc.min_duration, dayState: day.state, now: clock.now(), verified: u.verified, intervals: r.intervals, timedOut: r.timedOut });
+  res.json({ date, serviceId, minDuration: svc.min_duration, dayState: r.dayState, now: clock.now(), verified: u.verified, intervals: r.intervals, timedOut: r.timedOut });
 });
 
 // ---------- Bloqueo temporal (HU-010) ----------

@@ -120,8 +120,8 @@ export async function listAffected(ids: number[]): Promise<Affected[]> {
 /**
  * Aplica un cambio de configuración. Si deja citas sin poder atenderse y no hay `confirm`, revierte y devuelve la lista (HU-006 CA-05).
  */
-export async function withConfigChange<T>(confirm: boolean, change: () => T): Promise<T> {
-  const result = change();
+export async function withConfigChange<T>(confirm: boolean, change: () => T | Promise<T>): Promise<T> {
+  const result = await change(); // debe terminar antes de recalcular (antes se dejaba sin esperar y dependía del orden de las consultas)
   const att = await computeAttention();
   if (att.set.length && !confirm)
     throw new ApiError(409, 'AFFECTED_BOOKINGS', 'El cambio afecta reservas activas.', { affected: await listAffected(att.set) });

@@ -1,6 +1,6 @@
 import { clock, fmtDateEs, hhmm } from './core';
 import nodemailer from 'nodemailer';
-import { q } from './db';
+import { afterCommit, q } from './db';
 
 const SMTP_HOST = process.env.SMTP_HOST;
 const MAIL_FROM = process.env.MAIL_FROM ?? 'GlamTime <no-reply@glamtime.local>';
@@ -19,7 +19,12 @@ export const mailState = { down: false };
 export const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3000';
 const MAX_RETRIES = 3; // RNF-06
 
-/** Envía un correo con reintentos (RNF-06). El fallo nunca revierte el cambio de estado. */
+/**
+ * Registra el correo en la tabla outbox y lo envía con reintentos (RNF-06). El fallo nunca revierte el cambio de estado.
+ * Con SMTP real el envío se hace en segundo plano, después de confirmar la transacción: la petición del cliente no espera
+ * al servidor de correo (que puede tardar o agotar el tiempo) ni retiene el turno de las demás peticiones.
+ * Sin SMTP (o en TEST_MODE) solo se guarda en la tabla y el resultado queda listo al terminar la llamada.
+ */
 export async function sendMail(to: string, subject: string, body: string, kind: string, link?: string) {
   const id = Number(
     (await q.run(
@@ -27,7 +32,11 @@ export async function sendMail(to: string, subject: string, body: string, kind: 
       to, subject, body, kind, link ?? null, clock.now(),
     )).lastInsertRowid,
   );
-  // Con SMTP_HOST se envía por SMTP real; sin él (o en TEST_MODE) solo se guarda en la tabla outbox.
+  if (!transport) return deliver(id, to, subject, body);
+  afterCommit(() => { void deliver(id, to, subject, body).catch((e) => console.error('[mail] entrega', e)); });
+}
+
+async function deliver(id: number, to: string, subject: string, body: string) {
   // Con mailState.down se simula una caída del servidor de correo.
   let lastError = 'Servidor de correo no disponible';
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {

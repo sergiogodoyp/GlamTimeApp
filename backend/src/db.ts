@@ -142,19 +142,29 @@ class Rollback extends Error {
 /** Ejecuta fn en una transacción; si lanza (ApiError u otro) se revierte. Las anidadas se unen a la externa. */
 export async function tx<T>(fn: () => Promise<T> | T): Promise<T> {
   if (als.getStore()) return fn();
+  const hooks: Array<() => void> = [];
   const c = await pool.connect();
+  let r: T;
   try {
-    await c.query('BEGIN');
-    await c.query('SELECT pg_advisory_xact_lock(42)'); // también serializa entre réplicas
-    const r = await als.run(c, async () => fn());
+    // BEGIN y el bloqueo en un solo viaje a la base (el bloqueo también serializa entre réplicas)
+    await c.query('BEGIN; SELECT pg_advisory_xact_lock(42)');
+    r = await hooksAls.run(hooks, () => als.run(c, async () => fn()));
     await c.query('COMMIT');
-    return r;
   } catch (e) {
     await c.query('ROLLBACK').catch(() => {});
     throw e;
   } finally {
     c.release();
   }
+  for (const h of hooks) { try { h(); } catch (e) { console.error('afterCommit', e); } } // solo si la transacción se confirmó
+  return r;
+}
+
+const hooksAls = new AsyncLocalStorage<Array<() => void>>();
+/** Ejecuta fn cuando la transacción actual se confirma (si no hay transacción, de inmediato). Se descarta si se revierte. */
+export function afterCommit(fn: () => void) {
+  const h = hooksAls.getStore();
+  if (h) h.push(fn); else fn();
 }
 
 export const q = {

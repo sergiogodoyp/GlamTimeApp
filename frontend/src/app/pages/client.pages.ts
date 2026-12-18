@@ -16,6 +16,7 @@ export interface Selection { date: string; start: number; end: number; expiresAt
   standalone: true,
   template: `
     <h3>Fecha</h3>
+    @if (loadingDays()) { <p class="muted" role="status" data-testid="loading-dates">Cargando fechas…</p> }
     <div class="dates" data-testid="dates">
       @for (d of days(); track d.date) {
         <button type="button" class="date" [class.on]="d.date === date()" [disabled]="d.state !== 'open'"
@@ -42,7 +43,8 @@ export interface Selection { date: string; start: number; end: number; expiresAt
             <b>{{ t(s.start) }} – {{ t(s.end) }}</b><span>{{ icon(s.state) }} {{ s.label }}</span>
           </button>
         }
-        @if (!slots().length) { <p class="muted">No hay horarios de atención para esta fecha.</p> }
+        @if (loadingSlots() && !slots().length) { <p class="muted" role="status" data-testid="loading-slots">Cargando horarios…</p> }
+        @else if (!slots().length) { <p class="muted">No hay horarios de atención para esta fecha.</p> }
       </div>
       @if (hold()) {
         <p class="timer" data-testid="timer" role="timer">Tu horario está bloqueado por <b>{{ mmss() }}</b></p>
@@ -58,6 +60,7 @@ export class SlotPicker implements OnInit, OnDestroy {
   @Output() selection = new EventEmitter<Selection | null>();
 
   days = signal<{ date: string; state: string }[]>([]);
+  loadingDays = signal(true); loadingSlots = signal(false);
   date = signal('');
   slots = signal<any[]>([]);
   verified = signal(true);
@@ -71,11 +74,13 @@ export class SlotPicker implements OnInit, OnDestroy {
   long = fmtLong; mon = monthShort; day = (d: string) => Number(d.slice(8));
 
   async ngOnInit() {
-    this.days.set((await this.api.get('/availability/dates')).days);
+    // Fechas y bloqueo vigente se piden a la vez (antes, una después de la otra)
+    const [dates, current] = await Promise.all([this.api.get('/availability/dates'), this.api.get('/holds/current')]);
+    this.days.set(dates.days); this.loadingDays.set(false);
     this.tick = setInterval(() => { const h = this.hold(); this.left.set(h ? Math.max(0, Math.floor((h.expiresAt - Date.now()) / 1000)) : 0); }, 1000);
     // La vista se actualiza al menos cada 30 s (S-05); esta llamada cuenta como actividad (P-12)
     this.refresh = setInterval(() => { if (this.date()) this.load(); }, 30_000);
-    const cur = (await this.api.get('/holds/current')).hold;
+    const cur = current.hold;
     if (cur && (this.modifyBookingId ? cur.modifyBookingId === this.modifyBookingId : cur.serviceId === this.serviceId && !cur.modifyBookingId)) {
       this.setHold(cur); await this.selectDate(cur.date);
     }
@@ -94,11 +99,13 @@ export class SlotPicker implements OnInit, OnDestroy {
     await this.load();
   }
   async load() {
+    this.loadingSlots.set(true);
     try {
       const r = await this.api.get('/availability', this.params());
       this.slots.set(r.intervals); this.verified.set(r.verified);
       if (this.hold() && !r.intervals.some((i: any) => i.state === 'mine') && this.hold()!.date === this.date()) { /* el bloqueo venció: la selección permanece */ }
     } catch (e: any) { this.error.set(errMsg(e)); }
+    finally { this.loadingSlots.set(false); }
   }
   private setHold(h: any) {
     const s: Selection = { date: h.date, start: h.start, end: h.end, expiresAt: Date.now() + h.secondsLeft * 1000, serviceId: h.serviceId };
@@ -184,7 +191,7 @@ export class SlotPicker implements OnInit, OnDestroy {
               <dt>Beneficiario</dt><dd>{{ benMode === 'self' ? 'Yo (' + auth.user()?.name + ')' : benName }}</dd>
             </dl>
             @if (error()) { <div class="alert error" role="alert" data-testid="error">{{ error() }}</div> }
-            <button class="btn primary" data-testid="submit" [disabled]="sending()" (click)="submit()">Enviar solicitud</button>
+            <button class="btn primary" data-testid="submit" [disabled]="sending()" [attr.aria-busy]="sending()" (click)="submit()">{{ sending() ? 'Enviando…' : 'Enviar solicitud' }}</button>
           </section>
         }
       }

@@ -5,8 +5,23 @@ import { q, tx, hist, exclusive } from './db';
 import { ADMIN_IDLE_MS, CLIENT_IDLE_MS, revokeSessions } from './auth';
 import { bookingInfo, sendMail, toClient } from './notify';
 
+/** Lectura barata (sin transacción): ¿hay algo que barrer? Evita abrir una transacción con bloqueo en cada petición. */
+async function sweepDue(now: number): Promise<boolean> {
+  const [sessions, holds, pending, mods] = await Promise.all([
+    q.all(`SELECT u.role, s.last_activity FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.revoked=0`),
+    q.get(`SELECT 1 AS x FROM holds WHERE expires_at<=? AND notified=0 LIMIT 1`, now),
+    q.all(`SELECT date, start_min FROM bookings WHERE status='PENDING'`),
+    q.all(`SELECT m.new_date, m.new_start, b.date AS odate, b.start_min AS ostart FROM modifications m JOIN bookings b ON b.id=m.booking_id WHERE m.status='PENDING'`),
+  ]);
+  return sessions.some((s) => now - s.last_activity > (s.role === 'CLIENT' ? CLIENT_IDLE_MS : ADMIN_IDLE_MS))
+    || !!holds
+    || pending.some((b) => limaMs(b.date, b.start_min) - now < 30 * MIN)
+    || mods.some((m) => now > limaMs(m.new_date, m.new_start) - 30 * MIN || now >= limaMs(m.odate, m.ostart));
+}
+
 export async function sweep() {
   const now = clock.now();
+  if (!(await sweepDue(now))) return;
   await tx(async () => {
     // 1) Sesiones inactivas -> se invalidan y liberan el bloqueo temporal (HU-010 CA-10)
     for (const s of await q.all(

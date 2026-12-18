@@ -44,23 +44,28 @@ export function idleLimit(role: string) {
 export const requireAuth: RequestHandler = async (req: Request, _res: Response, next: NextFunction) => {
   const h = req.headers.authorization ?? '';
   const token = h.startsWith('Bearer ') ? h.slice(7) : '';
-  const s = token ? await q.get(`SELECT * FROM sessions WHERE token=?`, token) : undefined;
+  // Sesión y usuario en una sola consulta
+  const s = token ? await q.get(
+    `SELECT s.user_id, s.last_activity, s.revoked, s.revoked_reason, u.id AS uid, u.role, u.name, u.email, u.active, u.email_verified
+       FROM sessions s LEFT JOIN users u ON u.id=s.user_id WHERE s.token=?`, token) : undefined;
   if (!s) throw new ApiError(401, 'UNAUTHENTICATED', 'Debes iniciar sesión.');
   if (s.revoked) {
     if (s.revoked_reason === 'expired') throw new ApiError(401, 'SESSION_EXPIRED', M.M03);
     throw new ApiError(401, 'UNAUTHENTICATED', 'Debes iniciar sesión.');
   }
-  const u = await q.get(`SELECT * FROM users WHERE id=?`, s.user_id);
-  if (!u || !u.active) {
+  if (s.uid == null || !s.active) {
     await revokeSessions(s.user_id);
     throw new ApiError(401, 'UNAUTHENTICATED', 'Debes iniciar sesión.');
   }
+  const u = { id: s.uid, role: s.role, name: s.name, email: s.email, email_verified: s.email_verified };
   const now = clock.now();
   if (now - s.last_activity > idleLimit(u.role)) {
     await revokeSessions(u.id, 'expired');
     throw new ApiError(401, 'SESSION_EXPIRED', M.M03);
   }
-  await q.run(`UPDATE sessions SET last_activity=? WHERE token=?`, now, token);
+  // La marca de actividad no necesita esperarse: en producción no retrasa la respuesta (en pruebas sí, para fijar el orden)
+  const touch = q.run(`UPDATE sessions SET last_activity=? WHERE token=?`, now, token);
+  if (process.env.TEST_MODE === '1') await touch; else touch.catch((e) => console.error('actividad', e));
   req.user = { id: u.id, role: u.role, name: u.name, email: u.email, verified: !!u.email_verified, token };
   next();
 };

@@ -24,42 +24,77 @@ export interface DayInfo {
   mask: boolean[];
   state: 'open' | 'closed' | 'blocked';
 }
+/**
+ * Horario efectivo de varias fechas con una sola consulta (en vez de ~4 por día).
+ * Mismas reglas que antes: el último cambio (seq) entre fecha especial y bloqueo de día completo manda.
+ */
+export async function centerDays(dates: string[]): Promise<DayInfo[]> {
+  if (!dates.length) return [];
+  const lo = dates.reduce((x, y) => (x < y ? x : y)), hi = dates.reduce((x, y) => (x > y ? x : y));
+  const rows = await q.all(
+    `SELECT 'sp' AS k, to_jsonb(s) AS r FROM special_dates s WHERE s.date>=? AND s.date<=?
+     UNION ALL SELECT 'bl', to_jsonb(b) FROM blocks b WHERE b.date_from<=? AND b.date_to>=?
+     UNION ALL SELECT 'wk', to_jsonb(w) FROM weekly_hours w`, lo, hi, hi, lo);
+  const specials = rows.filter((x) => x.k === 'sp').map((x) => x.r);
+  const blocks = rows.filter((x) => x.k === 'bl').map((x) => x.r);
+  const weekly = new Map<number, any>(rows.filter((x) => x.k === 'wk').map((x) => [Number(x.r.dow), x.r]));
+  const latest = (list: any[]) => list.reduce((best, x) => (!best || x.seq > best.seq ? x : best), undefined as any);
+  return dates.map((date) => {
+    const sp = latest(specials.filter((x) => x.date === date));
+    const covering = blocks.filter((x) => x.date_from <= date && x.date_to >= date);
+    const fb = latest(covering.filter((x) => x.start_min == null));
+    let spans: Span[];
+    let state: DayInfo['state'] = 'open';
+    if (fb && (!sp || fb.seq > sp.seq)) {
+      spans = [];
+      state = 'blocked';
+    } else if (sp) spans = parseJson<Span[]>(sp.spans, []);
+    else {
+      const w = weekly.get(dow(date));
+      spans = w && w.open ? parseJson<Span[]>(w.spans, []) : [];
+    }
+    const mask = maskFromSpans(spans);
+    for (const bl of covering.filter((x) => x.start_min != null))
+      for (let k = bl.start_min / 30; k < bl.end_min / 30; k++) mask[k] = false;
+    if (state === 'open' && !mask.some(Boolean)) state = 'closed';
+    return { mask, state };
+  });
+}
 export async function centerDay(date: string): Promise<DayInfo> {
-  const sp = await q.get(`SELECT * FROM special_dates WHERE date=? ORDER BY seq DESC LIMIT 1`, date);
-  const fb = await q.get(
-    `SELECT * FROM blocks WHERE date_from<=? AND date_to>=? AND start_min IS NULL ORDER BY seq DESC LIMIT 1`, date, date);
-  let spans: Span[];
-  let state: DayInfo['state'] = 'open';
-  if (fb && (!sp || fb.seq > sp.seq)) {
-    spans = [];
-    state = 'blocked';
-  } else if (sp) spans = parseJson<Span[]>(sp.spans, []);
-  else spans = await weeklySpans(dow(date));
-  const mask = maskFromSpans(spans);
-  for (const b of await q.all(`SELECT * FROM blocks WHERE date_from<=? AND date_to>=? AND start_min IS NOT NULL`, date, date))
-    for (let k = b.start_min / 30; k < b.end_min / 30; k++) mask[k] = false;
-  if (state === 'open' && !mask.some(Boolean)) state = 'closed';
-  return { mask, state };
+  return (await centerDays([date]))[0];
 }
 
 export interface Spec { id: number; name: string; mask: boolean[]; cls: string }
-export async function loadSpecs(date: string, center: boolean[]): Promise<Spec[]> {
+interface SpecRows { specialists: any[]; absences: any[] }
+async function fetchSpecRows(date: string): Promise<SpecRows> {
+  const rows = await q.all(
+    `SELECT 'sp' AS k, to_jsonb(s) AS r FROM specialists s WHERE s.active=1
+     UNION ALL SELECT 'ab', to_jsonb(a) FROM absences a WHERE a.date=?`, date);
+  return {
+    specialists: rows.filter((x) => x.k === 'sp').map((x) => x.r).sort((x, y) => x.id - y.id),
+    absences: rows.filter((x) => x.k === 'ab').map((x) => x.r),
+  };
+}
+function buildSpecs(date: string, center: boolean[], data: SpecRows): Spec[] {
   const d = dow(date);
   const out: Spec[] = [];
-  for (const s of await q.all(`SELECT * FROM specialists WHERE active=1 ORDER BY id`)) {
+  for (const s of data.specialists) {
     let shift: boolean[];
     if (s.schedule) {
       const sch = parseJson<Record<string, Span[]>>(s.schedule, {});
       shift = maskFromSpans(sch[String(d)] ?? []);
     } else shift = new Array<boolean>(SLOTS).fill(true);
     const mask = shift.map((v, k) => v && center[k]);
-    for (const a of await q.all(`SELECT * FROM absences WHERE specialist_id=? AND date=?`, s.id, date)) {
+    for (const a of data.absences.filter((x) => x.specialist_id === s.id)) {
       const from = a.start_min ?? 0, to = a.end_min ?? 1440;
       for (let k = from / 30; k < to / 30; k++) mask[k] = false;
     }
     out.push({ id: s.id, name: s.name, mask, cls: mask.map((v) => (v ? 1 : 0)).join('') });
   }
   return out;
+}
+export async function loadSpecs(date: string, center: boolean[]): Promise<Spec[]> {
+  return buildSpecs(date, center, await fetchSpecRows(date));
 }
 const covers = (mask: boolean[], s: number, e: number) => {
   for (let k = s; k < e; k++) if (!mask[k]) return false;
@@ -75,18 +110,32 @@ export interface DayCtx { date: string; center: DayInfo; specs: Spec[]; items: I
 
 export interface LoadOpts { excludeBookingId?: number; excludeHoldUserId?: number }
 
+/** Citas, modificaciones pendientes y bloqueos del día en una sola consulta. */
+async function fetchDayItems(date: string, now: number) {
+  const rows = await q.all(
+    `SELECT 'bk' AS k, to_jsonb(b) AS r FROM bookings b
+       WHERE b.status IN ('PENDING','CONFIRMED') AND (b.date=? OR b.id IN (SELECT booking_id FROM modifications WHERE status='PENDING' AND new_date=?))
+     UNION ALL SELECT 'md', to_jsonb(m) FROM modifications m
+       WHERE m.status='PENDING' AND (m.new_date=? OR m.booking_id IN (SELECT id FROM bookings WHERE status IN ('PENDING','CONFIRMED') AND date=?))
+     UNION ALL SELECT 'hd', to_jsonb(h) FROM holds h WHERE h.date=? AND h.expires_at>?`,
+    date, date, date, date, date, now);
+  return {
+    bookings: rows.filter((x) => x.k === 'bk').map((x) => x.r),
+    mods: new Map<number, any>(rows.filter((x) => x.k === 'md').map((x) => [Number(x.r.booking_id), x.r])),
+    holds: rows.filter((x) => x.k === 'hd').map((x) => x.r),
+  };
+}
+
 export async function loadDay(date: string, opts: LoadOpts = {}): Promise<DayCtx> {
-  const center = await centerDay(date);
-  const specs = await loadSpecs(date, center.mask);
   const now = clock.now();
+  const [centers, specRows, data] = await Promise.all([centerDays([date]), fetchSpecRows(date), fetchDayItems(date, now)]);
+  const center = centers[0];
+  const specs = buildSpecs(date, center.mask, specRows);
   const raw: { key: string; s: number; e: number; spec: number | null; isHold: boolean; bookingId?: number; holdUserId?: number }[] = [];
 
-  const bookings = await q.all(
-    `SELECT * FROM bookings WHERE status IN ('PENDING','CONFIRMED') AND (date=? OR id IN (SELECT booking_id FROM modifications WHERE status='PENDING' AND new_date=?))`,
-    date, date);
-  for (const b of bookings) {
+  for (const b of data.bookings) {
     if (b.id === opts.excludeBookingId) continue;
-    const mod = await q.get(`SELECT * FROM modifications WHERE booking_id=? AND status='PENDING'`, b.id);
+    const mod = data.mods.get(b.id);
     const spec = b.status === 'CONFIRMED' ? b.specialist_id : null;
     const hasOrig = b.date === date;
     const hasMod = mod && mod.new_date === date;
@@ -98,7 +147,7 @@ export async function loadDay(date: string, opts: LoadOpts = {}): Promise<DayCtx
     if (hasOrig) raw.push({ key: `b${b.id}`, s: b.start_min / 30, e: b.end_min / 30, spec, isHold: false, bookingId: b.id });
     if (hasMod) raw.push({ key: `m${mod.id}`, s: mod.new_start / 30, e: mod.new_end / 30, spec: null, isHold: false, bookingId: b.id });
   }
-  for (const h of await q.all(`SELECT * FROM holds WHERE date=? AND expires_at>?`, date, now)) {
+  for (const h of data.holds) {
     if (h.user_id === opts.excludeHoldUserId) continue;
     raw.push({ key: `h${h.id}`, s: h.start_min / 30, e: h.end_min / 30, spec: null, isHold: true, holdUserId: h.user_id });
   }
@@ -214,19 +263,23 @@ export const STATE_LABEL: Record<SlotState, string> = {
   available: 'Disponible', mine: 'Mi selección', held: 'Bloqueado temporalmente', reserved: 'Reservado', unavailable: 'No disponible',
 };
 
-export async function computeAvailability(o: AvailOpts): Promise<{ intervals: SlotView[]; timedOut: boolean }> {
+export async function computeAvailability(o: AvailOpts): Promise<{ intervals: SlotView[]; timedOut: boolean; dayState: DayInfo['state'] }> {
   const now = clock.now();
-  const ctx = await loadDay(o.date, { excludeBookingId: o.excludeBookingId, excludeHoldUserId: o.userId });
+  // lecturas independientes: se piden a la vez
+  const [ctx, base, sameDay, own] = await Promise.all([
+    loadDay(o.date, { excludeBookingId: o.excludeBookingId, excludeHoldUserId: o.userId }),
+    accountMinutes(o.userId, o.serviceId, o.date, o.excludeBookingId),
+    q.all(
+      `SELECT start_min,end_min FROM bookings WHERE user_id=? AND beneficiary_norm=? AND date=? AND status IN ('PENDING','CONFIRMED') AND id<>?`,
+      o.userId, o.beneficiaryNorm, o.date, o.excludeBookingId ?? -1),
+    q.get(`SELECT * FROM holds WHERE user_id=? AND date=? AND expires_at>?`, o.userId, o.date, now),
+  ]);
   const m = o.keepDuration ? Math.min(o.minDuration, o.keepDuration) : o.minDuration;
   const n = Math.ceil(m / 30);
   const deadline = Date.now() + ENGINE_BUDGET_MS;
   let timedOut = false;
 
-  const base = await accountMinutes(o.userId, o.serviceId, o.date, o.excludeBookingId);
   const capOk = base + n * 30 <= MAX_DAY_MIN;
-  const sameDay = await q.all(
-    `SELECT start_min,end_min FROM bookings WHERE user_id=? AND beneficiary_norm=? AND date=? AND status IN ('PENDING','CONFIRMED') AND id<>?`,
-    o.userId, o.beneficiaryNorm, o.date, o.excludeBookingId ?? -1);
   const crossSlot = new Array<boolean>(SLOTS).fill(false);
   for (const b of sameDay) for (let k = b.start_min / 30; k < b.end_min / 30; k++) crossSlot[k] = true;
 
@@ -241,7 +294,6 @@ export async function computeAvailability(o: AvailOpts): Promise<{ intervals: Sl
     if (r.timeout) timedOut = true;
     winOk[s] = r.ok;
   }
-  const own = await q.get(`SELECT * FROM holds WHERE user_id=? AND date=? AND expires_at>?`, o.userId, o.date, now);
 
   const intervals: SlotView[] = [];
   for (let k = 0; k < SLOTS; k++) {
@@ -259,7 +311,7 @@ export async function computeAvailability(o: AvailOpts): Promise<{ intervals: Sl
     for (let s = Math.max(0, k - n + 1); s <= k && s + n <= SLOTS; s++) if (winOk[s]) { green = true; break; }
     intervals.push(green ? mk('available') : mk('unavailable', M.M08, 'NO_MIN_DURATION'));
   }
-  return { intervals, timedOut };
+  return { intervals, timedOut, dayState: ctx.center.state };
 }
 
 export function todayLima(): string {
