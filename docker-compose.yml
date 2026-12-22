@@ -34,7 +34,26 @@ services:
       SMTP_USER: ${SMTP_USER:-}
       SMTP_PASS: ${SMTP_PASS:-}
       MAIL_FROM: ${MAIL_FROM:-GlamTime <no-reply@glamtime.local>}
+      MAIL_WORKER: ${MAIL_WORKER:-1} # 0 = la API solo encola los correos y los envía el servicio `worker`
     ports: ["3000:3000"]
+    restart: unless-stopped
+
+  # Envío de correos en un proceso aparte (opcional): MAIL_WORKER=0 docker compose --profile worker up -d
+  worker:
+    profiles: ["worker"]
+    build: .
+    command: ["node", "dist/worker.js"]
+    depends_on:
+      db: { condition: service_healthy }
+    environment:
+      DATABASE_URL: postgres://glamtime:${POSTGRES_PASSWORD:-glamtime}@db:5432/glamtime
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_SECURE: ${SMTP_SECURE:-0}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-GlamTime <no-reply@glamtime.local>}
+    healthcheck: { disable: true }
     restart: unless-stopped
 
   mailpit:
@@ -50,6 +69,7 @@ services:
     environment:
       DATABASE_URL: postgres://glamtime:${POSTGRES_PASSWORD:-glamtime}@db:5432/glamtime_test
       TEST_MODE: "1"
+      NODE_ENV: development # la imagen es de producción, y TEST_MODE no se permite con NODE_ENV=production
       PORT: 3100
     ports: ["3100:3100"]
 

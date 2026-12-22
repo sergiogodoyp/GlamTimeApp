@@ -1,29 +1,21 @@
 import { clock, fmtDateEs, hhmm } from './core';
-import nodemailer from 'nodemailer';
+import { config } from './config';
 import { afterCommit, q } from './db';
-
-const SMTP_HOST = process.env.SMTP_HOST;
-const MAIL_FROM = process.env.MAIL_FROM ?? 'GlamTime <no-reply@glamtime.local>';
-const transport = SMTP_HOST && process.env.TEST_MODE !== '1'
-  ? nodemailer.createTransport({
-      host: SMTP_HOST,
-      port: Number(process.env.SMTP_PORT ?? 587),
-      secure: process.env.SMTP_SECURE === '1',
-      auth: process.env.SMTP_USER ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS } : undefined,
-      connectionTimeout: 8000, greetingTimeout: 8000, socketTimeout: 10000,
-    })
-  : null;
-if (!transport && process.env.TEST_MODE !== '1') console.warn('[mail] SMTP_HOST no configurado: los correos solo se guardan en la tabla outbox y NO se envían.');
+import { log } from './logger';
+import { transport } from './mailer';
+import { wakeMailWorker } from './mail-worker';
+if (!transport && !config.testMode) log.warn('SMTP_HOST no configurado: los correos solo se guardan en la tabla outbox y NO se envían.');
 
 export const mailState = { down: false };
-export const BASE_URL = process.env.BASE_URL ?? 'http://localhost:3000';
+export const BASE_URL = config.baseUrl;
 const MAX_RETRIES = 3; // RNF-06
 
 /**
- * Registra el correo en la tabla outbox y lo envía con reintentos (RNF-06). El fallo nunca revierte el cambio de estado.
- * Con SMTP real el envío se hace en segundo plano, después de confirmar la transacción: la petición del cliente no espera
- * al servidor de correo (que puede tardar o agotar el tiempo) ni retiene el turno de las demás peticiones.
- * Sin SMTP (o en TEST_MODE) solo se guarda en la tabla y el resultado queda listo al terminar la llamada.
+ * Registra el correo en la tabla outbox. El fallo de envío nunca revierte el cambio de estado.
+ * Con SMTP real, el trabajador de correos (mail-worker.ts) lo envía en segundo plano con reintentos (RNF-06): la petición
+ * del cliente no espera al servidor de correo ni retiene el turno de las demás peticiones, y si el proceso se reinicia
+ * el mensaje sigue en la tabla y se envía igual.
+ * Sin SMTP (o en TEST_MODE) se procesa en línea con los reintentos de `deliver`, y el resultado queda listo al terminar la llamada.
  */
 export async function sendMail(to: string, subject: string, body: string, kind: string, link?: string) {
   const id = Number(
@@ -33,7 +25,7 @@ export async function sendMail(to: string, subject: string, body: string, kind: 
     )).lastInsertRowid,
   );
   if (!transport) return deliver(id, to, subject, body);
-  afterCommit(() => { void deliver(id, to, subject, body).catch((e) => console.error('[mail] entrega', e)); });
+  afterCommit(wakeMailWorker);
 }
 
 async function deliver(id: number, to: string, subject: string, body: string) {
@@ -42,12 +34,11 @@ async function deliver(id: number, to: string, subject: string, body: string) {
   for (let attempt = 1; attempt <= MAX_RETRIES; attempt++) {
     if (!mailState.down) {
       try {
-        if (transport) await transport.sendMail({ from: MAIL_FROM, to, subject, text: body });
         await q.run(`UPDATE outbox SET status='SENT', attempts=? WHERE id=?`, attempt, id);
         return;
-      } catch (e: any) {
-        lastError = String(e?.message ?? e).slice(0, 300);
-        console.error(`[mail] intento ${attempt} a ${to} falló: ${lastError}`);
+      } catch (e: unknown) {
+        lastError = String(e instanceof Error ? e.message : e).slice(0, 300);
+        log.warn('Falló un intento de envío de correo', { intento: attempt, destinatario: to, motivo: lastError });
       }
     }
     await q.run(`UPDATE outbox SET attempts=?, error=? WHERE id=?`, attempt, lastError, id);

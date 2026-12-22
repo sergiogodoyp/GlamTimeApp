@@ -143,6 +143,7 @@ export function normName(s: string): string {
     .replace(/ñ/g, '\u0001')
     .normalize('NFD')
     .replace(/\p{M}/gu, '')
+    // eslint-disable-next-line no-control-regex -- \u0001 es un marcador temporal para conservar la ñ al quitar los acentos
     .replace(/\u0001/g, 'ñ')
     .replace(/\s+/g, ' ')
     .trim();

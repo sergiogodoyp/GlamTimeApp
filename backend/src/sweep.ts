@@ -4,6 +4,7 @@ import { M, MIN, clock, limaMs } from './core';
 import { q, tx, hist, exclusive } from './db';
 import { ADMIN_IDLE_MS, CLIENT_IDLE_MS, revokeSessions } from './auth';
 import { bookingInfo, sendMail, toClient } from './notify';
+import { log } from './logger';
 
 /** Lectura barata (sin transacción): ¿hay algo que barrer? Evita abrir una transacción con bloqueo en cada petición. */
 async function sweepDue(now: number): Promise<boolean> {
@@ -58,6 +59,6 @@ export async function sweep() {
 
 export function startScheduler() {
   setInterval(async () => {
-    try { await exclusive(() => sweep()); } catch (e) { console.error('sweep', e); }
+    try { await exclusive(() => sweep()); } catch (e) { log.error('Falló el barrido programado', e); }
   }, 30_000).unref();
 }

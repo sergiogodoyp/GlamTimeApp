@@ -14,3 +14,4 @@ k6/reports/
 # Temporales de Office y evidencias generadas
 ~$*
 resultados_qa/evidencias/
+.features-gen/

@@ -6,6 +6,7 @@ import { hashPassword, randomToken } from './auth';
 import { engineState } from './engine';
 import { mailState } from './notify';
 import { sweep } from './sweep';
+import { config } from './config';
 import { newCode } from './views';
 import { syncAttention } from './rules';
 
@@ -35,7 +36,7 @@ export async function seed(kind: 'base' | 'empty' = 'base') {
   for (const n of ['Ana', 'Rosa', 'Lucía']) await q.run(`INSERT INTO specialists(name,active) VALUES (?,1)`, n);
 }
 
-const TEST = process.env.TEST_MODE === '1';
+const TEST = config.testMode;
 export const router = Router();
 
 router.use((_req, _res, next) => {

@@ -1,8 +1,13 @@
 import { defineConfig, devices } from '@playwright/test';
+import { defineBddProject } from 'playwright-bdd';
 
 // El servidor de QA corre con TEST_MODE=1 (reloj inyectable, buzón de pruebas, datos semilla) y base en memoria.
 // Un solo worker: todas las pruebas comparten el servidor y reinician la semilla al empezar.
 const PORT = 3100;
+
+// Pruebas de interfaz: escenarios Gherkin (e2e/features) + pasos (e2e/steps) + Page Objects (e2e/pages).
+// `bddgen` convierte cada .feature en pruebas de Playwright dentro de .features-gen/<proyecto>/ antes de ejecutar.
+const e2e = (name: string) => defineBddProject({ name, features: 'e2e/features/*.feature', steps: 'e2e/steps/*.ts' });
 export default defineConfig({
   testDir: './specs',
   fullyParallel: false,
@@ -19,10 +24,10 @@ export default defineConfig({
   },
   projects: [
     { name: 'api', testMatch: /.*\.api\.spec\.ts/ },
-    { name: 'e2e-chromium', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['Desktop Chrome'] } },
-    { name: 'e2e-edge', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['Desktop Edge'], channel: 'msedge' } },
-    { name: 'e2e-webkit', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['Desktop Safari'] } },
-    { name: 'e2e-ios', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['iPhone 14'] } },
-    { name: 'e2e-android', testMatch: /.*\.e2e\.spec\.ts/, use: { ...devices['Pixel 7'] } },
+    { ...e2e('e2e-chromium'), use: { ...devices['Desktop Chrome'] } },
+    { ...e2e('e2e-edge'), use: { ...devices['Desktop Edge'], channel: 'msedge' } },
+    { ...e2e('e2e-webkit'), use: { ...devices['Desktop Safari'] } },
+    { ...e2e('e2e-ios'), use: { ...devices['iPhone 14'] } },
+    { ...e2e('e2e-android'), use: { ...devices['Pixel 7'] } },
   ],
 });

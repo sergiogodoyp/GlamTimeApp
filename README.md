@@ -133,6 +133,11 @@ Copy-Item .env.example .env
 | `SMTP_SECURE` | `1` para el puerto 465 | `0` |
 | `SMTP_USER` / `SMTP_PASS` | Credenciales SMTP | vacío |
 | `MAIL_FROM` | Remitente | `GlamTime <no-reply@glamtime.local>` |
+| `MAIL_WORKER` | `0` si los correos los envía un proceso aparte (`npm run worker`) en vez de la API | `1` |
+| `BASE_URL` | Dirección pública de la app (enlaces de los correos) | `http://localhost:3000` |
+| `LOG_LEVEL` / `LOG_FORMAT` | Nivel de registro (`debug`, `info`, `warn`, `error`) y formato (`json` o texto; `json` si `NODE_ENV=production`) | `info` |
+
+Todas las variables se leen y validan una sola vez en [`backend/src/config.ts`](backend/src/config.ts): si alguna es inválida, el servidor no arranca y dice cuál.
 
 **Correo:** por defecto los mensajes llegan a Mailpit y no salen a internet. Para enviar correo real, define las variables `SMTP_*` de tu proveedor (`.env.example` trae el caso de Resend). Con Gmail usa `smtp.gmail.com:587` y una contraseña de aplicación.
 
@@ -155,7 +160,7 @@ cd ..\frontend; npm install; npx ng build
 ```
 
 ```powershell
-cd ..\backend; $env:SEED_DEMO=1; npm start
+cd ..\backend; $env:SEED_DEMO=1; npm run start:dev
 ```
 
 La aplicación queda en http://localhost:3000. Sin Docker Compose, el archivo `.env` no se lee: define las variables en la terminal.
@@ -164,9 +169,38 @@ La aplicación queda en http://localhost:3000. Sin Docker Compose, el archivo `.
 |---|---|---|
 | `npm run dev` | `backend` | API con recarga automática |
 | `npm run typecheck` | `backend` | Revisión de tipos |
+| `npm run build` / `npm start` | `backend` | Compila a `dist/` y ejecuta el JavaScript compilado (así corre la imagen Docker) |
+| `npm run start:dev` | `backend` | Ejecuta el TypeScript directamente con `tsx` |
+| `npm run migrate` | `backend` | Aplica las migraciones pendientes de la base |
+| `npm run worker` | `backend` | Envío de correos en un proceso aparte (con `MAIL_WORKER=0` en la API) |
+| `npm run lint` / `npm run lint:fix` | `backend` y `frontend` | ESLint (errores y avisos de tipado pendiente) |
+| `npm run format` / `npm run format:check` | `backend` y `frontend` | Prettier (reglas en `.prettierrc.json`) |
 | `npx ng serve` | `frontend` | Frontend con recarga (proxy `/api` al puerto 3000) |
 
+
+### Base de datos y migraciones
+
+El esquema se versiona en [`backend/migrations`](backend/migrations) (`001_esquema_inicial.sql`, `002_…`). Al arrancar, la API aplica en orden las migraciones pendientes y deja el registro en la tabla `schema_migrations`; un bloqueo evita que dos réplicas migren a la vez. Para cambiar el esquema **crea una migración nueva** (siguiente número): editar una ya aplicada hace fallar el arranque porque su contenido ya no coincide con el registrado. También puedes aplicarlas a mano con `npm run migrate`.
+
+### Correos
+
+La API guarda cada correo en la tabla `outbox` y un trabajador lo envía en segundo plano: toma los pendientes sin duplicar envíos aunque haya varios procesos, reintenta hasta 3 veces con espera creciente (30 s, 60 s) y, si la API se reinicia, los pendientes se envían igual. Por defecto corre dentro de la API. Para separarlo: `MAIL_WORKER=0` en la API y `docker compose --profile worker up -d` (o `npm run worker`).
+
 ## Pruebas
+
+### Pruebas unitarias
+
+Rápidas (menos de 1 segundo), sin base de datos ni navegador. Cubren la lógica pura: validadores, fechas de Lima, motor de asignación de especialistas, contraseñas, configuración y utilidades del frontend.
+
+```powershell
+cd backend; npm run test:unit
+```
+
+```powershell
+cd frontend; npm run test:unit
+```
+
+### Pruebas de API y E2E
 
 El servidor de QA usa `TEST_MODE=1` (reloj inyectable, buzón de pruebas y datos semilla) sobre la base `glamtime_test`.
 
@@ -190,7 +224,7 @@ Desde la carpeta `tests`:
 |---|---|
 | `npm run test:all` | API y E2E en todos los navegadores |
 | `npm run test:api` | Solo API y reglas funcionales |
-| `npx playwright test --project="e2e-*"` | Solo E2E y responsivo |
+| `npx bddgen && npx playwright test --project="e2e-*"` | Solo E2E y responsivo (`bddgen` genera las pruebas desde los `.feature`) |
 | `npm run test:e2e` | E2E solo en Chrome |
 
 Rendimiento, desde la carpeta `k6`:
@@ -202,12 +236,28 @@ Rendimiento, desde la carpeta `k6`:
 | `npm run test:availability` | Disponibilidad de un día lleno | p95 < 1 s |
 | `npm run test:race` | Carrera por el último cupo | un solo bloqueo |
 
+### Pruebas E2E con Gherkin y Page Object Model
+
+Las pruebas de interfaz se escriben como escenarios en español (Cucumber/Gherkin) y se ejecutan con Playwright mediante [playwright-bdd](https://vitalets.github.io/playwright-bdd/):
+
+```
+tests/e2e/
+├── features/   *.feature  escenarios en Gherkin (Dado / Cuando / Entonces); legibles por negocio
+├── steps/      definición de cada paso; solo orquestan, sin selectores
+└── pages/      Page Objects: un archivo por pantalla con sus localizadores y acciones
+```
+
+- Un **Page Object** encapsula una pantalla (`LoginPage`, `ReservarPage`, `AgendaPage`…): si cambia un `data-testid`, se corrige en un solo lugar. Las aserciones viven en los pasos.
+- `npm run bdd` (o cualquier `npm run test…`) genera las pruebas desde los `.feature` en `tests/.features-gen/` (ignorado por git). El nombre del escenario conserva el ID del caso (`TC-044…`), que Allure usa para la prioridad.
+- Para un caso nuevo: escribe el escenario en un `.feature`, reutiliza o agrega los pasos en `steps/` y, si hace falta, un método en el Page Object.
+- La evidencia de Allure (captura final, request/response) sigue igual.
+
 ### Cobertura
 
 | Nivel | Alcance |
 |---|---|
 | API (`tests/specs/*.api.spec.ts`) | Reglas de negocio, mensajes M-01 a M-18, concurrencia y reloj |
-| E2E (`tests/specs/*.e2e.spec.ts`) | Acceso, reserva completa, aprobación, horario partido y diseño responsivo |
+| E2E (`tests/e2e/features/*.feature`) | Escenarios Gherkin: acceso, reserva completa, aprobación, horario partido y diseño responsivo |
 | Navegadores | Chrome, Edge, Safari de escritorio (WebKit), iPhone 14 y Pixel 7 (emulados) |
 | Manual | Dispositivos reales y sesiones exploratorias |
 
@@ -239,6 +289,8 @@ cd tests; npm run allure
 
 Genera `tests/reports/allure-report/` y lo abre en el navegador. Para reabrirlo sin regenerar: `npm run allure:open`.
 
+Cada prueba lleva su evidencia en el paso **After Hooks**: las de API adjuntan `request-response.json` (solicitudes y respuestas, con contraseñas y tokens enmascarados) y las E2E adjuntan `captura-final.png`, la pantalla al terminar el último paso.
+
 ### k6
 
 Cada escenario deja un HTML con fecha y una copia `<escenario>-latest.html` en `k6/reports/`, con usuarios virtuales, solicitudes por segundo, duración (promedio, p90, p95), errores y umbrales.
@@ -254,10 +306,12 @@ Mientras un escenario corre, el tablero en vivo está en http://localhost:5665.
 ```text
 GlamTimeApp/
 ├── backend/            API en Express y TypeScript
-│   └── src/            rutas, reglas, motor de disponibilidad, avisos
+│   ├── migrations/     migraciones SQL versionadas (NNN_nombre.sql)
+│   └── src/            config, logger, reglas, motor de disponibilidad, avisos
+│       └── modules/    auth, client y admin, cada uno por capas: *.routes (HTTP) → *.service (reglas) → *.repository (SQL)
 ├── frontend/           aplicación Angular
-│   └── src/app/pages/  pantallas de acceso, cliente y administración
-├── tests/              pruebas Playwright (specs/ y support/)
+│   └── src/app/        core/ (modelos tipados, API, sesión) y features/ (auth, client, admin: una pantalla por archivo, carga diferida)
+├── tests/              pruebas Playwright (specs/ API, e2e/ interfaz con Gherkin y Page Objects, support/)
 ├── k6/                 pruebas de rendimiento
 ├── docs/               requerimientos, historias, calidad y plan
 ├── docker/             inicialización de la base de pruebas

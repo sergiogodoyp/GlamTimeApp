@@ -1,9 +1,11 @@
 import crypto from 'node:crypto';
 import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import { ApiError, M, MIN, clock, forbidden } from './core';
+import { config } from './config';
 import { q } from './db';
+import { log } from './logger';
 
-const N = process.env.TEST_MODE ? 1024 : 16384;
+const N = config.testMode ? 1024 : 16384;
 
 export function hashPassword(pw: string): string {
   const salt = crypto.randomBytes(16);
@@ -12,8 +14,10 @@ export function hashPassword(pw: string): string {
 }
 export function verifyPassword(pw: string, stored: string): boolean {
   const [, n, salt, hash] = stored.split('$');
-  const h = crypto.scryptSync(pw, Buffer.from(salt, 'hex'), 32, { N: Number(n) });
-  return crypto.timingSafeEqual(h, Buffer.from(hash, 'hex'));
+  if (!n || !salt || !hash) return false; // hash ausente o mal formado: nunca verifica
+  const expected = Buffer.from(hash, 'hex');
+  const h = crypto.scryptSync(pw, Buffer.from(salt, 'hex'), expected.length, { N: Number(n) });
+  return h.length === expected.length && crypto.timingSafeEqual(h, expected);
 }
 export const randomToken = (bytes = 24) => crypto.randomBytes(bytes).toString('base64url');
 
@@ -65,7 +69,7 @@ export const requireAuth: RequestHandler = async (req: Request, _res: Response, 
   }
   // La marca de actividad no necesita esperarse: en producción no retrasa la respuesta (en pruebas sí, para fijar el orden)
   const touch = q.run(`UPDATE sessions SET last_activity=? WHERE token=?`, now, token);
-  if (process.env.TEST_MODE === '1') await touch; else touch.catch((e) => console.error('actividad', e));
+  if (config.testMode) await touch; else touch.catch((e) => log.error('No se pudo registrar la actividad de la sesión', e));
   req.user = { id: u.id, role: u.role, name: u.name, email: u.email, verified: !!u.email_verified, token };
   next();
 };
